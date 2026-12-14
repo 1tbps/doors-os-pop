@@ -141,8 +141,10 @@ rm -rf "$CH/tmp/doors-debs" "$CH/tmp/doors-extra"
 # instalador remove o que estiver no filesystem.manifest-remove. O distinst é o do Doors
 # (APT do Doors, versão +doors: GRUB e shim; ver packages/distinst).
 no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/sistema.lista"
+# x11-xserver-utils: o io.elementary.installer.wrapper chama o xhost para o instalador (root, pelo
+# pkexec) abrir a janela; sem ele, "cannot open display" e o atalho não abre nada
 no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
-  distinst pop-installer pop-installer-dracut gparted expect dmsetup
+  distinst pop-installer pop-installer-dracut gparted expect dmsetup x11-xserver-utils
 # (sem "| grep -q": com o pipefail, o grep sai cedo, o dpkg-query morre de SIGPIPE e o teste falha)
 VER_DISTINST=$(no_chroot dpkg-query -W --showformat='${Version}' libdistinst)
 case "$VER_DISTINST" in
