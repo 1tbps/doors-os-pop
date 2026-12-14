@@ -1,0 +1,6 @@
+# O pop-default-settings troca o /etc/os-release e o /etc/issue pelos do Pop (dpkg-divert, o mesmo
+# que o doors-release faz) e grava a própria fonte do Pop. Os dois brigariam pelo nome do sistema:
+# o Doors não instala esse pacote.
+Package: pop-default-settings pop-default-settings-*
+Pin: version *
+Pin-Priority: -1

@@ -85,9 +85,10 @@ chave https://dl.google.com/linux/linux_signing_key.pub "$CH/usr/share/keyrings/
   EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
 chave https://packages.mozilla.org/apt/repo-signing-key.gpg "$CH/usr/share/keyrings/packages.mozilla.org.asc" \
   35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
-# Repositório do Pop!_OS (COSMIC, instalador, drivers): a mesma chave e o mesmo arquivo que o
-# doors-release leva às máquinas instaladas (conferida em 13/12/2026)
-install -m 644 "$R/packages/doors-release/raiz/usr/share/keyrings/pop-archive-keyring.gpg" "$CH/usr/share/keyrings/"
+# Repositório do Pop!_OS (COSMIC, instalador, drivers): a chave só para o primeiro apt update
+# (conferida em 13/12/2026). Depois o pacote pop-keyring, do próprio Pop, assume o mesmo arquivo
+# e o mantém atualizado; por isso o doors-release não leva a chave, só depende do pop-keyring
+install -m 644 "$R/config/chaves/pop-archive-keyring.gpg" "$CH/usr/share/keyrings/"
 tem=$(gpg --show-keys --with-colons "$CH/usr/share/keyrings/pop-archive-keyring.gpg" | awk -F: '/^fpr/ { print $10; exit }')
 [ "$tem" = 63C46DF0140D738961429F4E204DD8AEC33A7AFF ] || { echo "ERRO: chave do Pop não confere: $tem" >&2; exit 1; }
 sed -e "s|@POP_APT_URL@|$POP_APT_URL|" -e "s|@UBUNTU_SUITE@|$UBUNTU_SUITE|" \
