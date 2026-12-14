@@ -143,8 +143,12 @@ rm -rf "$CH/tmp/doors-debs" "$CH/tmp/doors-extra"
 no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/sistema.lista"
 no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
   distinst pop-installer pop-installer-dracut gparted expect dmsetup
-no_chroot dpkg-query -W --showformat='${Package} ${Version}\n' | grep -q '^libdistinst .*+doors' \
-  || { echo "ERRO: o distinst instalado não é o do Doors (publique: Actions > Publicar distinst)" >&2; exit 1; }
+# (sem "| grep -q": com o pipefail, o grep sai cedo, o dpkg-query morre de SIGPIPE e o teste falha)
+VER_DISTINST=$(no_chroot dpkg-query -W --showformat='${Version}' libdistinst)
+case "$VER_DISTINST" in
+  *+doors*) echo "distinst do Doors: $VER_DISTINST" ;;
+  *) echo "ERRO: o distinst instalado ($VER_DISTINST) não é o do Doors (publique: Actions > Publicar distinst)" >&2; exit 1 ;;
+esac
 no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/ao-vivo.lista"
 comm -13 "$W/sistema.lista" "$W/ao-vivo.lista" > "$W/manifest-remove"
 
