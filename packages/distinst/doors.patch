@@ -1,0 +1,108 @@
+diff --git a/src/distribution/debian.rs b/src/distribution/debian.rs
+index 4af363f..49baba7 100644
+--- a/src/distribution/debian.rs
++++ b/src/distribution/debian.rs
+@@ -99,6 +99,10 @@ pub fn get_bootloader_packages(os_release: &OsRelease) -> io::Result<&'static [&
+     match (os_release.name.as_str(), os_release.version_id.as_str(), env::consts::ARCH, Bootloader::detect()) {
+         (_, _, _, Bootloader::Bios) => Ok(&["grub-common", "grub2-common", "grub-pc"]),
+         ("Pop!_OS", _, _, Bootloader::Efi) => Ok(&["kernelstub"]),
++        // Doors OS: GRUB e shim assinados, como no Ubuntu (funciona com e sem Secure Boot)
++        ("Doors OS", _, "x86_64", Bootloader::Efi) => {
++            Ok(&["efibootmgr", "grub-efi-amd64", "grub-efi-amd64-signed", "mokutil", "shim-signed"])
++        },
+         ("Ubuntu", _, "aarch64", Bootloader::Efi) => Ok(&[
+             "efibootmgr",
+             "fwupd-signed",
+diff --git a/src/installer/steps/bootloader.rs b/src/installer/steps/bootloader.rs
+index 6def488..5a46402 100644
+--- a/src/installer/steps/bootloader.rs
++++ b/src/installer/steps/bootloader.rs
+@@ -103,6 +103,28 @@ pub fn bootloader<F: FnMut(i32)>(
+                                 ][..],
+                             )
+                             .run()?;
++                    } else if &name == "Doors_OS" {
++                        // Doors OS: o mesmo boot das outras versões do Doors (EFI/doors, shim e
++                        // GRUB assinados, /boot/grub/grub.cfg) e a cópia de reserva em EFI/BOOT.
++                        chroot
++                            .command(
++                                "grub-install",
++                                &[
++                                    "--target=x86_64-efi",
++                                    "--efi-directory=/boot/efi",
++                                    "--bootloader-id=doors",
++                                    "--uefi-secure-boot",
++                                    "--no-nvram",
++                                    "--recheck",
++                                ][..],
++                            )
++                            .run()?;
++
++                        chroot.command("grub-mkconfig", &["-o", "/boot/grub/grub.cfg"]).run()?;
++
++                        if mount_dir.join("usr/lib/doors/efi-reserva").exists() {
++                            chroot.command("/usr/lib/doors/efi-reserva", &[] as &[&str]).run()?;
++                        }
+                     } else {
+                         let grub_target = match env::consts::ARCH {
+                             "aarch64" => "arm64-efi",
+@@ -160,6 +182,8 @@ pub fn bootloader<F: FnMut(i32)>(
+                         };
+                         let loader = if &name == "Pop!_OS" {
+                             format!("\\EFI\\systemd\\systemd-boot{}.efi", efi_arch)
++                        } else if &name == "Doors_OS" {
++                            format!("\\EFI\\doors\\shim{}.efi", efi_arch)
+                         } else {
+                             format!("\\EFI\\{}\\shim{}.efi", name, efi_arch)
+                         };
+@@ -172,7 +196,13 @@ pub fn bootloader<F: FnMut(i32)>(
+                             efi_part_num.as_ref(),
+                             "--write-signature".as_ref(),
+                             "--label".as_ref(),
+-                            iso_os_release.pretty_name.as_ref(),
++                            // Doors OS: o nome da variante, que não muda nas atualizações
++                            // (o mesmo do /usr/lib/doors/efi-nome)
++                            if &name == "Doors_OS" {
++                                "Doors OS (Pop)".as_ref()
++                            } else {
++                                iso_os_release.pretty_name.as_ref()
++                            },
+                             "--loader".as_ref(),
+                             loader.as_ref(),
+                         ][..];
+diff --git a/src/installer/steps/configure/chroot_conf.rs b/src/installer/steps/configure/chroot_conf.rs
+index fe03718..4e16a4e 100644
+--- a/src/installer/steps/configure/chroot_conf.rs
++++ b/src/installer/steps/configure/chroot_conf.rs
+@@ -108,7 +108,9 @@ impl<'a> ChrootConfigurator<'a> {
+ 
+     /// Add the apt repository on the image, so that packages may be installed from it.
+     pub fn cdrom_add(&self) -> io::Result<()> {
+-        if Path::new("/cdrom").exists() {
++        // Doors OS: a ISO não traz repositório de pacotes (os de boot já vêm instalados);
++        // sem /cdrom/dists o apt-cdrom falharia e pararia a instalação.
++        if Path::new("/cdrom/dists").exists() {
+             let sources_path = "/etc/apt/sources.list.d/cdrom.sources";
+             if Path::new(sources_path).exists() {
+                 info!("apt-cdrom already configured in {}", sources_path);
+diff --git a/src/installer/steps/configure/mod.rs b/src/installer/steps/configure/mod.rs
+index 55c1a34..cf65c29 100644
+--- a/src/installer/steps/configure/mod.rs
++++ b/src/installer/steps/configure/mod.rs
+@@ -247,8 +247,14 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
+ 
+         chroot.initramfs_disable()?;
+ 
+-        let hostname = chroot.hostname(&config.hostname);
+-        let hosts = chroot.hosts(&config.hostname);
++        // Doors OS: o instalador do Pop manda sempre "pop-os"; no Doors o nome de fábrica é "doors"
++        let hostname_doors = if iso_os_release.name == "Doors OS" && config.hostname == "pop-os" {
++            "doors"
++        } else {
++            config.hostname.as_str()
++        };
++        let hostname = chroot.hostname(hostname_doors);
++        let hosts = chroot.hosts(hostname_doors);
+         let machine_id = chroot.generate_machine_id();
+         let netresolv = chroot.netresolve();
+         let locale = chroot.generate_locale(&config.lang);

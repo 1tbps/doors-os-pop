@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Doors OS: cedilha
+Comment=' + c = ç em todos os programas
+Exec=/usr/lib/doors/cedilha
+OnlyShowIn=COSMIC;
+NoDisplay=true
+X-GNOME-Autostart-Phase=Initialization

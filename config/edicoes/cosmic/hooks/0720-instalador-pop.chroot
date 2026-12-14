@@ -1,0 +1,8 @@
+#!/bin/sh
+# Instalador do Pop na sessão ao vivo: só o nome no menu muda ("Install Pop!_OS" vira
+# "Instalar o Doors OS"); as telas e o visual são os do Pop. Ele sai do sistema instalado
+# (filesystem.manifest-remove).
+set -e
+f=/usr/share/applications/io.elementary.installer.desktop
+[ -f "$f" ] || exit 0
+sed -i -e 's/^Name=.*/Name=Instalar o Doors OS/' -e '/^Name\[/d' "$f"

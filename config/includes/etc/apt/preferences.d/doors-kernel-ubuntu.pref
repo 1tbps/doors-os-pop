@@ -1,0 +1,6 @@
+# Doors OS base Pop: kernel sempre o do Ubuntu, assinado pela Canonical. O repositório do Pop
+# publica o próprio kernel (inclusive um linux-generic com versão maior), sem essa assinatura:
+# com o Secure Boot ligado ele não dá boot pelo shim e pelo GRUB do Ubuntu.
+Package: linux-generic linux-image-* linux-modules-* linux-headers-* linux-system76 linux-tools-* linux-signatures-* linux-objects-*
+Pin: release o=pop-os-release
+Pin-Priority: -1

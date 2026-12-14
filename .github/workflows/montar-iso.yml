@@ -1,0 +1,90 @@
+# Monta a ISO do Doors OS nos computadores do GitHub e publica na página de Releases.
+# Para rodar: aba Actions > Montar ISO > Run workflow (dá para fazer pelo celular), escolhendo
+# a edição (uma pasta de config/edicoes). O envio para o main monta a edição COSMIC.
+name: Montar ISO
+
+on:
+  workflow_dispatch:
+    inputs:
+      edicao:
+        description: "Edição (pasta de config/edicoes)"
+        default: cosmic
+        type: choice
+        options: [ cosmic ]
+  push:
+    branches: [ main ]
+    paths: [ "config/**", "scripts/**", "builder/**", ".github/workflows/montar-iso.yml" ]
+
+permissions:
+  contents: write
+
+env:
+  EDICAO: ${{ inputs.edicao || 'cosmic' }}
+
+concurrency:
+  group: montar-iso-${{ inputs.edicao || 'cosmic' }}
+  cancel-in-progress: true
+
+jobs:
+  iso:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+
+      - name: Liberar espaço em disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          sudo docker image prune -af >/dev/null
+          df -h / /mnt
+
+      - name: Ambiente de build
+        run: docker build -t doors-pop-builder builder
+
+      - name: Montar a ISO
+        shell: bash
+        run: |
+          set -o pipefail
+          sudo mkdir -p /mnt/doors/build /mnt/doors/isos && sudo chown "$USER" /mnt/doors/isos
+          docker run --rm --privileged \
+            -v "$PWD":/doors/repo:ro -v /mnt/doors/build:/doors/build -v /mnt/doors/isos:/doors/isos \
+            doors-pop-builder bash /doors/repo/scripts/build.sh "$EDICAO" 2>&1 | tee /mnt/doors/isos/build.log
+          sudo chown -R "$USER" /mnt/doors/isos
+
+      - name: Dividir em partes de até 1,9 GB (limite de 2 GB do GitHub)
+        run: |
+          cd /mnt/doors/isos
+          iso=$(ls *.iso); echo "ISO=$iso" >> "$GITHUB_ENV"
+          split -b 1900M -d -a 1 "$iso" "$iso.parte"
+          ls -lh
+
+      - name: Publicar na Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          . config/doors.env; . "config/edicoes/$EDICAO/edicao.env"
+          base=${DOORS_VERSION%%~*}; dev=""
+          case "$DOORS_VERSION" in *~dev*) dev=" dev ${DOORS_VERSION##*~dev}" ;; esac
+          tag="v${DOORS_VERSION//\~/-}-$EDICAO"
+          titulo="Doors OS $base $DOORS_CODENAME$dev ($EDICAO_NOME)"
+          cd /mnt/doors/isos
+          cat > notas.md <<N
+          ISO de teste: **$titulo** (base Pop!_OS ), montada em $(date -u +%d/%m/%Y).
+
+          A ISO está dividida em partes por causa do limite de 2 GB do GitHub. Baixe todas as partes e junte:
+
+          - **Mac ou Linux** (no Terminal; no Mac do Fernando, baixe para ~/Projetos): \`cat $ISO.parte* > $ISO\`
+          - **Windows** (no Prompt de Comando): \`copy /b $ISO.parte0 + $ISO.parte1 $ISO\` (inclua todas as partes, em ordem)
+
+          Para conferir: \`shasum -a 256 $ISO\` deve dar o mesmo valor do arquivo \`.sha256\`.
+          N
+          gh release delete "$tag" --cleanup-tag -y -R "$GITHUB_REPOSITORY" 2>/dev/null || true
+          gh release create "$tag" -R "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --latest \
+            --title "$titulo" --notes-file notas.md "$ISO".parte* "$ISO.sha256" build.log
+
+      - name: Guardar o registro se falhar
+        if: failure()
+        uses: actions/upload-artifact@330a01c490aca151604b8cf639adc76d48f6c5d4 # v5
+        with:
+          name: registro-do-build
+          path: /mnt/doors/isos/build.log

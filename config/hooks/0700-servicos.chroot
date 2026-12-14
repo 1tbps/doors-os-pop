@@ -1,0 +1,11 @@
+#!/bin/sh
+# Serviços ligados de fábrica (a tela de login e a sessão gráfica vêm do hook da edição)
+set -e
+systemctl enable NetworkManager cups bluetooth ufw ssh zramswap systemd-resolved avahi-daemon doors-info-maquina-serie 2>/dev/null || true
+systemctl set-default graphical.target
+# xrdp na porta 3390 (a 3389 fica para o acesso remoto da área de trabalho); a sessão que ele
+# abre (startwm.sh) é definida pela edição
+if [ -f /etc/xrdp/xrdp.ini ]; then
+  sed -i 's/^port=3389$/port=3390/' /etc/xrdp/xrdp.ini
+  systemctl enable xrdp 2>/dev/null || true
+fi

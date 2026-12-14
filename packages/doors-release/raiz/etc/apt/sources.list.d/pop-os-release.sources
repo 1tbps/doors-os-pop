@@ -1,0 +1,7 @@
+# Repositório do Pop!_OS (System76): COSMIC, instalador, drivers e o resto do Pop para o Ubuntu 26.04.
+# Chave: /usr/share/keyrings/pop-archive-keyring.gpg (63C4 6DF0 140D 7389 6142  9F4E 204D D8AE C33A 7AFF)
+Types: deb
+URIs: @POP_APT_URL@
+Suites: @UBUNTU_SUITE@
+Components: main
+Signed-By: /usr/share/keyrings/pop-archive-keyring.gpg

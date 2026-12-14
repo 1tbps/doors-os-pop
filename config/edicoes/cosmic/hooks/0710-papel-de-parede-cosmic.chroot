@@ -1,0 +1,24 @@
+#!/bin/sh
+# Papel de parede padrão do COSMIC: "Ilha flutuante no espaço sideral", do doors-papeis-de-parede.
+# Os arquivos padrão do cosmic-bg ficam desviados (dpkg-divert), então as atualizações do Pop não
+# trazem o papel de parede deles de volta. Quem escolher outro nas Configurações fica com o seu.
+set -e
+img=/usr/share/wallpapers/DoorsIlhaflutuante/contents/images/2560x1440.jpg
+[ -f "$img" ] || { echo "papel de parede $img não encontrado (doors-papeis-de-parede)" >&2; exit 1; }
+for d in com.system76.CosmicBackground com.system76.CosmicBackground.Light com.system76.CosmicBackground.Dark; do
+  f=/usr/share/cosmic/$d/v1/all
+  dpkg-divert --package doors-os --add --rename --divert "$f.pop" "$f" >/dev/null
+  mkdir -p "$(dirname "$f")"
+  cat > "$f" <<R
+(
+    output: "all",
+    source: Path("$img"),
+    filter_by_theme: false,
+    rotation_frequency: 3600,
+    transition_duration: 500,
+    filter_method: Lanczos,
+    scaling_mode: Zoom,
+    sampling_method: Alphanumeric,
+)
+R
+done

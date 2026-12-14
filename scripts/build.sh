@@ -1,0 +1,236 @@
+#!/usr/bin/env bash
+# Gera a ISO do Doors OS base Pop!_OS (Ubuntu 26.04 + repositório do Pop). Roda DENTRO do container de build
+# (scripts/builder.sh no Mac, ou o GitHub Actions). Só UEFI, com Secure Boot.
+#
+#   scripts/build.sh [edição]   edição = uma pasta de config/edicoes (padrão: cosmic)
+#
+# O que é comum a todas as edições fica em config/pacotes, config/includes e config/hooks;
+# o de cada área de trabalho, em config/edicoes/<edição> (pacotes.list, doors.list,
+# doors-se-houver.list, includes/ e hooks/, todos opcionais, e edicao.env).
+#
+#   /doors/repo   este repositório
+#   /doors/build  pasta de trabalho (apagada a cada build)
+#   /doors/isos   onde a ISO fica pronta
+set -euo pipefail
+R=${DOORS_REPO:-/doors/repo}; . "$R/config/doors.env"
+EDICAO=${1:-${DOORS_EDICAO:-cosmic}}; E=$R/config/edicoes/$EDICAO
+[ -f "$E/edicao.env" ] || { echo "edição desconhecida: $EDICAO (veja config/edicoes)" >&2; exit 1; }
+. "$E/edicao.env"
+W=${DOORS_WORK:-/doors/build}; CH=$W/chroot; IMG=$W/iso; OUT=${DOORS_OUT:-/doors/isos}
+NOME="doors-os-${DOORS_VERSION//\~/-}-$EDICAO-amd64"
+BASE=${DOORS_VERSION%%~*}; DEV=""
+case "$DOORS_VERSION" in *~dev*) DEV=" dev ${DOORS_VERSION##*~dev}" ;; esac
+NOME_BONITO="Doors OS $BASE $DOORS_CODENAME$DEV"        # ex.: Doors OS 26.04 Arco dev 1
+ROTULO="Doors OS $BASE $DOORS_CODENAME"
+# rótulo do volume da ISO: o dracut acha o pendrive por ele (root=live:CDLABEL=...), então sem
+# espaços nem pontos
+CDLABEL="DOORS_OS_${BASE//./}"
+
+etapa() { echo; echo "=== $(date +%H:%M:%S) $* ==="; }
+no_chroot() { chroot "$CH" /usr/bin/env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 "$@"; }
+lista() { for f in "$@"; do [ -f "$f" ] && { grep -hv '^\s*\(#\|$\)' "$f" || true; }; done; true; }   # arquivos que não existem são pulados
+desmontar() { for m in dev/pts dev proc sys run; do umount -l "$CH/$m" 2>/dev/null || true; done; }
+
+etapa "1. Sistema base (Ubuntu $UBUNTU_VERSION, $UBUNTU_SUITE)"
+desmontar
+mkdir -p "$W"; find "$W" -mindepth 1 -maxdepth 1 -exec rm -rf {} +   # $W pode ser um volume montado
+mkdir -p "$CH" "$IMG" "$OUT"
+# Dentro do Docker o debootstrap troca o /proc do sistema novo por um atalho para o /proc de
+# fora, que vira um laço dentro do chroot e derruba o rust-coreutils do Ubuntu.
+# O container roda privilegiado e consegue montar /proc de verdade, então desligamos a detecção.
+rm -f /.dockerenv
+script=/usr/share/debootstrap/scripts/$UBUNTU_SUITE
+[ -e "$script" ] || script=/usr/share/debootstrap/scripts/gutsy   # codinome novo que o debootstrap ainda não conhece
+debootstrap --arch=amd64 --variant=minbase --components=main,restricted,universe,multiverse \
+  "$UBUNTU_SUITE" "$CH" "$UBUNTU_MIRROR" "$script" \
+  || { echo "--- debootstrap.log ---"; tail -60 "$CH/debootstrap/debootstrap.log"; exit 1; }
+cat > "$CH/etc/apt/sources.list.d/ubuntu.sources" <<S
+Types: deb
+URIs: $UBUNTU_MIRROR
+Suites: $UBUNTU_SUITE $UBUNTU_SUITE-updates $UBUNTU_SUITE-backports
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+
+Types: deb
+URIs: http://security.ubuntu.com/ubuntu
+Suites: $UBUNTU_SUITE-security
+Components: main restricted universe multiverse
+Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
+S
+rm -f "$CH/etc/apt/sources.list"
+mount --bind /dev "$CH/dev"; mount --bind /dev/pts "$CH/dev/pts"
+mount -t proc proc "$CH/proc"; mount -t sysfs sys "$CH/sys"; mount -t tmpfs tmpfs "$CH/run"
+trap desmontar EXIT
+cp /etc/resolv.conf "$CH/etc/resolv.conf" 2>/dev/null || echo "nameserver 1.1.1.1" > "$CH/etc/resolv.conf"
+# nenhum serviço sobe dentro do chroot durante o build
+printf '#!/bin/sh\nexit 101\n' > "$CH/usr/sbin/policy-rc.d"; chmod +x "$CH/usr/sbin/policy-rc.d"
+echo "doors" > "$CH/etc/hostname"
+
+etapa "2. Repositórios do Pop!_OS e extras (Sublime, Chrome, Firefox) e bloqueio do Snap"
+cp -r --preserve=mode,timestamps,links "$R/config/includes/etc/apt/." "$CH/etc/apt/"
+mkdir -p "$CH/etc/apt/keyrings" "$CH/usr/share/keyrings"
+# Cada chave só entra se for a esperada (impressões digitais conferidas em 2026-12-13); se o
+# fornecedor trocar a chave, a montagem para aqui e a impressão nova é conferida à mão.
+chave() {  # chave URL DESTINO IMPRESSAO-DIGITAL...
+  local t; t=$(mktemp); wget -qO "$t" "$1"
+  local tem; tem=$(gpg --show-keys --with-colons "$t" | awk -F: '/^pub/ { p = 1 } /^fpr/ && p { print $10; p = 0 }' | sort | tr '\n' ' ')
+  local quer; quer=$(printf '%s\n' "${@:3}" | sort | tr '\n' ' ')
+  [ "$tem" = "$quer" ] || { echo "ERRO: chave de $1 não confere: veio [$tem], esperado [$quer]" >&2; exit 1; }
+  case "$2" in *.gpg) gpg --dearmor < "$t" > "$t.gpg"; mv "$t.gpg" "$t" ;; esac
+  install -m 644 "$t" "$2"; rm -f "$t"
+}
+chave https://download.sublimetext.com/sublimehq-pub.gpg "$CH/etc/apt/keyrings/sublimehq-pub.asc" \
+  1EDDE2CDFC025D17F6DA9EC0ADAE6AD28A8F901A 1B64279675A4299DCFC70858CA464A9A222D23D0 EBC733B78AAB352DC773BF857FE2FA12CF6E38F2
+chave https://dl.google.com/linux/linux_signing_key.pub "$CH/usr/share/keyrings/google-chrome.gpg" \
+  EB4C1BFD4F042F6DDDCCEC917721F63BD38B4796
+chave https://packages.mozilla.org/apt/repo-signing-key.gpg "$CH/usr/share/keyrings/packages.mozilla.org.asc" \
+  35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
+# Repositório do Pop!_OS (COSMIC, instalador, drivers): a mesma chave e o mesmo arquivo que o
+# doors-release leva às máquinas instaladas (conferida em 13/12/2026)
+install -m 644 "$R/packages/doors-release/raiz/usr/share/keyrings/pop-archive-keyring.gpg" "$CH/usr/share/keyrings/"
+tem=$(gpg --show-keys --with-colons "$CH/usr/share/keyrings/pop-archive-keyring.gpg" | awk -F: '/^fpr/ { print $10; exit }')
+[ "$tem" = 63C46DF0140D738961429F4E204DD8AEC33A7AFF ] || { echo "ERRO: chave do Pop não confere: $tem" >&2; exit 1; }
+sed -e "s|@POP_APT_URL@|$POP_APT_URL|" -e "s|@UBUNTU_SUITE@|$UBUNTU_SUITE|" \
+  "$R/packages/doors-release/raiz/etc/apt/sources.list.d/pop-os-release.sources" > "$CH/etc/apt/sources.list.d/pop-os-release.sources"
+
+etapa "3. Pacotes"
+no_chroot apt-get update
+no_chroot apt-get install -y ca-certificates
+no_chroot apt-get update   # de novo: os repositórios HTTPS (Sublime, Chrome, Firefox) só leem com os certificados instalados
+no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R"/config/pacotes/base.list "$E"/pacotes.list "$R"/config/pacotes/apps.list "$R"/config/pacotes/corporativo.list)
+for p in $(lista "$R/config/pacotes/remover.list"); do
+  no_chroot dpkg -s "$p" >/dev/null 2>&1 && no_chroot apt-get purge -y "$p" || true
+done
+no_chroot apt-get autoremove -y --purge
+# o Chrome cria o próprio arquivo de repositório; fica só o nosso
+rm -f "$CH/etc/apt/sources.list.d/google-chrome.list"
+# Identificação do Doors OS (os-release, issue) e repositório de atualizações (chave + doors.sources).
+# Com ele instalado, os componentes do Doors vêm do APT do Doors, como nas máquinas instaladas.
+deb=$("$R/scripts/empacotar-release.sh" "$CH/tmp/doors-debs")
+no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+no_chroot apt-get update
+# Componentes do Doors (repositório doors-componentes: Digitação, etiqueta, tema, papéis de parede...).
+# Digitação e Corporativo vêm instalados; o instalador remove se a pessoa desmarcar nos Opcionais.
+no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R/config/pacotes/doors.list" "$E/doors.list")
+# Componentes da edição que podem ainda não estar publicados para esta versão (na KDE, os
+# doors-kwin-*, que dependem da versão exata do KWin): sem eles a ISO sai, com aviso no log.
+# Para tê-los: Actions > Publicar componentes no doors-componentes, e monte de novo.
+for p in $(lista "$E/doors-se-houver.list"); do
+  no_chroot apt-get install -y --no-install-recommends "$p" \
+    || echo "AVISO: $p não está publicado para esta versão (ISO sai sem ele)" >&2
+done
+# Para testar componentes ainda não publicados: DOORS_DEBS_EXTRA=<pasta com .deb gerados pelo
+# scripts/empacotar.sh do doors-componentes>. Entram por cima dos do APT.
+if [ -n "${DOORS_DEBS_EXTRA:-}" ]; then
+  mkdir -p "$CH/tmp/doors-extra"; cp "$DOORS_DEBS_EXTRA"/*.deb "$CH/tmp/doors-extra/"
+  no_chroot sh -c 'apt-get install -y --allow-downgrades /tmp/doors-extra/*.deb'
+fi
+# Cópia do Doors Digitação e do Corporativo: quem desmarcar na instalação consegue
+# instalar depois pelo "Programas opcionais", mesmo sem internet.
+mkdir -p "$CH/var/lib/doors/pacotes"
+no_chroot sh -c 'cd /var/lib/doors/pacotes && apt-get download doors-digitacao doors-corporativo'
+for p in doors-digitacao doors-corporativo; do   # a versão de teste, se houver, no lugar da do APT
+  if ls "$CH"/tmp/doors-extra/"$p"_*.deb >/dev/null 2>&1; then
+    rm -f "$CH"/var/lib/doors/pacotes/"$p"_*.deb; cp "$CH"/tmp/doors-extra/"$p"_*.deb "$CH/var/lib/doors/pacotes/"
+  fi
+done
+rm -rf "$CH/tmp/doors-debs" "$CH/tmp/doors-extra"
+
+# Sessão ao vivo com o instalador do Pop. O que entra só aqui sai do sistema instalado: o
+# instalador remove o que estiver no filesystem.manifest-remove. O distinst é o do Doors
+# (APT do Doors, versão +doors: GRUB e shim; ver packages/distinst).
+no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/sistema.lista"
+no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
+  distinst pop-installer pop-installer-dracut gparted expect dmsetup
+no_chroot dpkg-query -W --showformat='${Package} ${Version}\n' | grep -q '^libdistinst .*+doors' \
+  || { echo "ERRO: o distinst instalado não é o do Doors (publique: Actions > Publicar distinst)" >&2; exit 1; }
+no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/ao-vivo.lista"
+comm -13 "$W/sistema.lista" "$W/ao-vivo.lista" > "$W/manifest-remove"
+
+etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"
+cp -r --preserve=mode,timestamps,links "$R/config/includes/." "$CH/"   # sem copiar o dono: tudo fica do root
+[ -d "$E/includes" ] && cp -r --preserve=mode,timestamps,links "$E/includes/." "$CH/"   # os da edição por cima
+
+# garantia: nada do sistema pode ficar com outro dono (o sudo se recusa a funcionar)
+chown root:root "$CH" "$CH/etc" "$CH/usr" "$CH/usr/bin" "$CH/usr/lib" "$CH/usr/share" "$CH/etc/xdg"
+
+etapa "5. Hooks"
+for h in "$R"/config/hooks/*.chroot "$E"/hooks/*.chroot; do   # comuns, depois os da edição
+  [ -f "$h" ] || continue
+  echo "-- $(basename "$h")"; cp "$h" "$CH/tmp/hook"; no_chroot sh -e /tmp/hook; rm -f "$CH/tmp/hook"
+done
+
+etapa "6. Identificação do sistema"
+# Fica no pacote doors-release (etapa 3): ele desvia o os-release e o issue do base-files,
+# então as atualizações do Ubuntu não devolvem o nome "Ubuntu". O instalador do Pop (distinst
+# do Doors) reconhece o sistema pelo NAME="Doors OS".
+grep PRETTY_NAME "$CH/usr/lib/os-release"
+
+etapa "7. Limpeza, initramfs e squashfs"
+# initramfs genérico (não só para esta máquina) com a sessão ao vivo: dmsquash-live acha e monta
+# o squashfs do pendrive; pop-installer cria o usuário ao vivo e abre o instalador (como no Pop)
+no_chroot dracut --no-hostonly --regenerate-all --force --add "bash dmsquash-live pop-installer" \
+  --filesystem "ext4 isofs squashfs vfat"
+no_chroot apt-get clean
+rm -f "$CH/usr/sbin/policy-rc.d"
+rm -rf "$CH"/tmp/* "$CH"/var/lib/apt/lists/* "$CH"/var/cache/apt/*.bin "$CH"/var/log/*.log
+: > "$CH/etc/machine-id"; rm -f "$CH/var/lib/dbus/machine-id"
+rm -f "$CH"/etc/ssh/ssh_host_*   # cada computador gera as suas chaves do SSH
+ln -sf ../run/systemd/resolve/stub-resolv.conf "$CH/etc/resolv.conf"
+desmontar; trap - EXIT
+mkdir -p "$IMG/casper" "$IMG/boot/grub" "$IMG/EFI/boot" "$IMG/.disk"
+# a pasta continua "casper": é onde o instalador do Pop procura o squashfs e o manifest-remove
+cp "$(ls -1 "$CH"/boot/vmlinuz-* | sort -V | tail -1)" "$IMG/casper/vmlinuz"
+cp "$(ls -1 "$CH"/boot/initrd.img-* | sort -V | tail -1)" "$IMG/casper/initrd"
+chroot "$CH" dpkg-query -W --showformat='${Package} ${Version}\n' > "$IMG/casper/filesystem.manifest"
+cp "$W/manifest-remove" "$IMG/casper/filesystem.manifest-remove"
+du -sx --block-size=1 "$CH" | cut -f1 > "$IMG/casper/filesystem.size"
+mksquashfs "$CH" "$IMG/casper/filesystem.squashfs" -comp zstd -Xcompression-level 19 -noappend -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*'
+
+etapa "8. Boot UEFI com Secure Boot (shim e GRUB assinados pela Microsoft/Canonical)"
+shim=$CH/usr/lib/shim/shimx64.efi.dualsigned; [ -e "$shim" ] || shim=$CH/usr/lib/shim/shimx64.efi.signed.latest
+cp "$shim" "$IMG/EFI/boot/bootx64.efi"
+cp "$CH/usr/lib/shim/mmx64.efi" "$IMG/EFI/boot/mmx64.efi"
+# gcdx64 = GRUB assinado do Ubuntu para CD/pendrive: acha o disco pelo /.disk/info e lê /boot/grub/grub.cfg
+cp "$CH/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed" "$IMG/EFI/boot/grubx64.efi"
+echo "$ROTULO \"${DOORS_CODENAME}\" - amd64 ($(date +%Y%m%d))" > "$IMG/.disk/info"
+cp -r "$CH/usr/share/grub/unicode.pf2" "$IMG/boot/grub/" 2>/dev/null || true
+# sessão ao vivo pelo dracut, como no Pop 26.04 (o pop-installer-dracut cria o usuário "doors" com
+# login automático e abre o instalador)
+AO_VIVO="root=live:CDLABEL=$CDLABEL rd.live.image rd.live.dir=casper rd.live.squashimg=filesystem.squashfs rd.live.overlay username=doors"
+cat > "$IMG/boot/grub/grub.cfg" <<G
+set timeout=5
+set default=0
+loadfont unicode
+set menu_color_normal=white/black
+set menu_color_highlight=black/light-gray
+
+menuentry "Experimentar ou instalar o $NOME_BONITO" {
+  set gfxpayload=keep
+  linux  /casper/vmlinuz $AO_VIVO quiet splash ---
+  initrd /casper/initrd
+}
+menuentry "Doors OS (modo de segurança gráfico)" {
+  linux  /casper/vmlinuz $AO_VIVO nomodeset ---
+  initrd /casper/initrd
+}
+menuentry "Configurações do firmware (UEFI)" {
+  fwsetup
+}
+G
+# imagem FAT da partição EFI do pendrive
+truncate -s 10M "$W/efiboot.img"
+mkfs.vfat -n DOORS_EFI "$W/efiboot.img" >/dev/null
+mmd -i "$W/efiboot.img" ::/EFI ::/EFI/boot
+mcopy -i "$W/efiboot.img" "$IMG/EFI/boot/bootx64.efi" "$IMG/EFI/boot/mmx64.efi" "$IMG/EFI/boot/grubx64.efi" ::/EFI/boot/
+
+etapa "9. ISO"
+xorriso -as mkisofs -r -V "$CDLABEL" -J -joliet-long -l -iso-level 3 \
+  -partition_offset 16 \
+  -append_partition 2 0xef "$W/efiboot.img" -appended_part_as_gpt \
+  -c /boot.catalog \
+  -e --interval:appended_partition_2:all:: -no-emul-boot \
+  -o "$OUT/$NOME.iso" "$IMG"
+(cd "$OUT" && sha256sum "$NOME.iso" > "$NOME.iso.sha256")
+ls -lh "$OUT/$NOME.iso"
+echo "ISO=$OUT/$NOME.iso"

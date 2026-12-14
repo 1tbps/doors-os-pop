@@ -1,0 +1,28 @@
+# Aplicativos de fábrica fora do COSMIC
+flatpak
+timeshift
+sublime-text
+vlc
+# Codecs de fábrica (o VLC já traz os dele; estes servem para o resto do sistema).
+# Sem ubuntu-restricted-extras porque ele puxa as fontes da Microsoft, que são opcionais.
+libavcodec-extra
+gstreamer1.0-plugins-good
+gstreamer1.0-plugins-bad
+gstreamer1.0-plugins-ugly
+gstreamer1.0-libav
+# Navegadores em .deb: Chrome (Google) e Firefox (Mozilla). O token do certificado não funciona bem no Flatpak.
+google-chrome-stable
+firefox
+# Impressoras e scanners (HP, multifuncionais de rede)
+cups
+hplip
+printer-driver-all
+sane-airscan
+# Doors Digitação (pacote doors-digitacao, do doors-componentes): dependências já no sistema
+python3-pyqt6
+python3-pyqt6.qtmultimedia
+fonts-noto-mono
+# Informações do sistema no terminal, com o logo do Doors (/etc/xdg/fastfetch)
+fastfetch
+# o fastfetch usa o ImageMagick para mostrar a porta do Doors em imagem no terminal
+libmagickcore-7.q16-10

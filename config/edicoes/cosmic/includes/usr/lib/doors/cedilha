@@ -1,0 +1,7 @@
+#!/bin/sh
+# Doors OS: ' + c = ç (e não ć) em todos os programas. O ~/.XCompose vem do /etc/skel para os
+# usuários novos; aqui ele é criado para quem já existia (usuários do domínio, contas criadas
+# antes). Se a pessoa já tem um, fica o dela. Vale a partir do próximo programa aberto.
+if [ -n "$HOME" ] && [ ! -e "$HOME/.XCompose" ] && [ -r /usr/share/doors/XCompose ]; then
+  cp /usr/share/doors/XCompose "$HOME/.XCompose" 2>/dev/null || true
+fi

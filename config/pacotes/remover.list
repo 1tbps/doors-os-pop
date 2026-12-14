@@ -1,0 +1,20 @@
+# Nunca no Doors
+snapd
+kate
+kwrite
+# Só o Sublime como editor de texto e só o VLC como player de vídeo
+haruna
+dragonplayer
+totem
+mpv
+celluloid
+skanpage
+# Do Pop, mas não no Doors: papéis de parede (os do Doors no lugar), sessão GNOME do instalador,
+# kernel da System76 (sem assinatura da Canonical: não dá boot com Secure Boot)
+cosmic-wallpapers
+pop-wallpapers
+system76-wallpapers
+ubuntu-wallpapers
+pop-installer-session
+gnome-shell
+linux-system76

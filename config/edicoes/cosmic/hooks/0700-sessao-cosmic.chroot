@@ -1,0 +1,5 @@
+#!/bin/sh
+# Edição COSMIC: tela de login do COSMIC (cosmic-greeter, pelo greetd)
+set -e
+systemctl enable cosmic-greeter 2>/dev/null || true
+echo /usr/bin/cosmic-greeter > /etc/X11/default-display-manager 2>/dev/null || true
