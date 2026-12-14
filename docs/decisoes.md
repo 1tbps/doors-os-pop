@@ -8,7 +8,8 @@ Regras de trabalho
 Base
 - Pop!_OS 26.04 = Ubuntu 26.04 LTS (resolute) + o repositório da System76 (apt.pop-os.org/release). O COSMIC só existe nesse repositório (nem o Ubuntu nem o Debian o têm, conferido em 13/12/2026), e ele só é publicado para o 26.04: por isso a base é o 26.04 e não o 26.10 do Doors Ubuntu.
 - Não é uma ISO do Pop remontada: é montada do zero como o Doors Ubuntu (debootstrap + pacotes), com o repositório do Pop. Nada da marca do Pop (pop-de-cosmic, pop-default-settings, papéis de parede, tema do Plymouth).
-- Kernel do Ubuntu (linux-generic, assinado pela Canonical), não o linux-system76 do Pop: com o Secure Boot ligado o kernel do Pop não dá boot.
+- Kernel do Ubuntu (linux-generic, assinado pela Canonical), não o do Pop (que publica até um linux-generic próprio, bloqueado em /etc/apt/preferences.d/doors-kernel-ubuntu.pref): com o Secure Boot ligado o kernel do Pop não dá boot. Mantido o Secure Boot (13/12/2026) para instalar em qualquer computador sem mexer na BIOS; se um dia valer mais o kernel mais novo do Pop, é tirar esse bloqueio e fazer o distinst do Doors seguir o caminho do Pop (systemd-boot).
+- O repositório do Pop é assinado por uma chave com ligação SHA1: o apt do Ubuntu 26.04 confere com o gpgv e aceita; o do Debian (sqv) recusa desde 01/02/2026. Se o Ubuntu trocar para o sqv, o repositório do Pop para de atualizar até a System76 renovar a chave.
 - Versão: número do Ubuntu + codinome de tipos de porta (26.04 Arco). Em desenvolvimento: "26.04 Arco dev N" (pacotes 26.04~devN).
 - os-release: NAME="Doors OS" (o instalador reconhece o Doors por ele), ID=pop e ID_LIKE="ubuntu debian" para as ferramentas do Pop.
 - Repositórios: doors-os-pop (este), doors-os-ubuntu, doors-os-debian, doors-componentes e doors-os-apt (suíte pop-resolute: comum + o deste).
