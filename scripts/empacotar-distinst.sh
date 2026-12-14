@@ -14,8 +14,10 @@ git apply --check "$R/packages/distinst/doors.patch" \
   || { echo "ERRO: o doors.patch não aplica no commit $DISTINST_COMMIT; ajuste a mudança" >&2; exit 1; }
 git apply "$R/packages/distinst/doors.patch"
 VER="$VERSAO_POP+doors$DOORS_REV"
+# -b: o changelog do distinst no git diz "0.3.2" (o Pop numera na publicação), e o dch acha
+# 0.3.2~... menor; a versão certa é a do Pop + "+doors", maior que a publicada por eles
 DEBEMAIL="noreply@doors-os.invalid" DEBFULLNAME="Doors OS Project" \
-  dch --newversion "$VER" --distribution resolute --force-distribution \
+  dch -b --newversion "$VER" --distribution resolute --force-distribution \
   "Doors OS: GRUB e shim (Secure Boot) e nome do computador para o Doors OS (packages/distinst/doors.patch)."
 dpkg-buildpackage -b -us -uc
 cp ../*.deb "$OUT/"
