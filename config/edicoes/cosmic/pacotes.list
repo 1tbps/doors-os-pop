@@ -25,3 +25,5 @@ gnome-disk-utility
 system-config-printer
 # loja com os apps do Flathub
 flatpak
+# idiomas chinês, japonês e coreano (sem ela aparecem quadradinhos, até na lista do instalador)
+fonts-noto-cjk
