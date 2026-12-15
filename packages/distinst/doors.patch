@@ -71,7 +71,7 @@ index 6def488..5a46402 100644
                              loader.as_ref(),
                          ][..];
 diff --git a/src/installer/steps/configure/chroot_conf.rs b/src/installer/steps/configure/chroot_conf.rs
-index fe03718..4e16a4e 100644
+index 1e6c87a..3573a49 100644
 --- a/src/installer/steps/configure/chroot_conf.rs
 +++ b/src/installer/steps/configure/chroot_conf.rs
 @@ -108,7 +108,9 @@ impl<'a> ChrootConfigurator<'a> {
@@ -86,10 +86,10 @@ index fe03718..4e16a4e 100644
              if Path::new(sources_path).exists() {
                  info!("apt-cdrom already configured in {}", sources_path);
 diff --git a/src/installer/steps/configure/mod.rs b/src/installer/steps/configure/mod.rs
-index 55c1a34..cf65c29 100644
+index a5a5b65..e173ce1 100644
 --- a/src/installer/steps/configure/mod.rs
 +++ b/src/installer/steps/configure/mod.rs
-@@ -247,8 +247,14 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
+@@ -267,8 +267,14 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
  
          chroot.initramfs_disable()?;
  
@@ -106,3 +106,30 @@ index 55c1a34..cf65c29 100644
          let machine_id = chroot.generate_machine_id();
          let netresolv = chroot.netresolve();
          let locale = chroot.generate_locale(&config.lang);
+@@ -311,12 +317,20 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
+         callback(70);
+ 
+         let apt_remove = chroot.apt_remove(&remove);
+-        let recovery = chroot.recovery(
+-            config,
+-            &normalize_os_release_name(&iso_os_release.name),
+-            &root_uuid.id,
+-            luks_uuid.as_ref().map_or("", |ref uuid| uuid.id.as_str()),
+-        );
++        // Doors OS: sem partição de recuperação do Pop. Ela copia o repositório de pacotes da ISO
++        // (/cdrom/dists e /cdrom/pool), que a ISO do Doors não tem, e só daria boot pelo
++        // systemd-boot do Pop; o Doors usa o GRUB.
++        let recovery = if iso_os_release.name == "Doors OS" {
++            info!("Doors OS: partição de recuperação do Pop não é usada");
++            Ok(())
++        } else {
++            chroot.recovery(
++                config,
++                &normalize_os_release_name(&iso_os_release.name),
++                &root_uuid.id,
++                luks_uuid.as_ref().map_or("", |ref uuid| uuid.id.as_str()),
++            )
++        };
+ 
+         map_errors! {
+             apt_remove => "error removing packages";
