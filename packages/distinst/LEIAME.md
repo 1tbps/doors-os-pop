@@ -14,8 +14,11 @@ O que o `doors.patch` muda, só quando o sistema é o Doors OS:
   `/usr/lib/doors/efi-reserva` e a entrada **"Doors OS (Pop)"** na placa-mãe. Funciona com o
   Secure Boot ligado ou desligado.
 - **Repositório do pendrive**: o Pop usa a ISO como repositório de pacotes (`apt-cdrom`); a do
-  Doors não tem um (os pacotes de boot já vêm instalados), então ele só é usado se existir
-  `/cdrom/dists`. Na ISO do Pop o comportamento não muda.
+  Doors não tem um (os pacotes de boot já vêm instalados), então ele só é ligado e
+  desligado se existir `/cdrom/dists` (sem isso o instalador parava ao procurar um
+  `/etc/apt/sources.list` que o Ubuntu 26.04 não tem). Na ISO do Pop o comportamento não muda.
+- **Partição de recuperação**: a do Pop não é criada (ela copia o repositório de pacotes da ISO,
+  que a do Doors não tem, e só daria boot pelo systemd-boot do Pop).
 - **Nome do computador**: o instalador do Pop manda sempre `pop-os`; no Doors vira `doors`.
 
 Versão: a do Pop + `+doors<N>` (ex.: `0.3.2~1795462566~26.04~19fa0d4+doors1`), maior que a do Pop,

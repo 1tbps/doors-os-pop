@@ -31,4 +31,6 @@ A fazer
 - Janelas do "Programas opcionais" e do Corporativo ainda são as do KDE (kdialog): trocar por janelas do COSMIC/GTK.
 - Nome do hotspot = nome do computador (no KDE é pelo plasma-nm) e ícones na área de trabalho no primeiro login.
 - Acesso remoto: o xrdp do Doors abre o Plasma X11; no COSMIC (só Wayland) ainda não há equivalente.
-- Logo do instalador: o do Pop é escolhido pelo NAME; para o Doors ele mostra o ícone genérico (tux).
+- Logo do instalador: o do Pop é escolhido pelo NAME; para o Doors ele mostra a arte genérica do instalador (robô), não a do Doors (visto na 26.04 dev 2).
+- Instalador: a lista de idiomas começa em English (os quadrados do chinês/japonês/coreano foram resolvidos com o fonts-noto-cjk).
+- Tema GTK3 é o Yaru (do Ubuntu) nos apps GTK3, como o instalador; o Pop usa o Pop (pop-gtk-theme).
