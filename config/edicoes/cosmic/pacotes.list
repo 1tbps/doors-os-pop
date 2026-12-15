@@ -13,6 +13,9 @@ xdg-desktop-portal-cosmic
 # programas Qt (Doors Digitação, kdialog) com o tema do COSMIC
 cutecosmic-qt6
 pop-launcher
+# xhost: o atalho do instalador do Pop (io.elementary.installer.wrapper) usa para o instalador,
+# que roda como root, abrir a janela no Xwayland; sem ele o instalador fecha sem aparecer
+x11-xserver-utils
 # energia e perfis de desempenho (as Configurações do COSMIC usam o do Pop)
 system76-power
 # pastas da rede Windows (smb://) e do scanner no Arquivos
