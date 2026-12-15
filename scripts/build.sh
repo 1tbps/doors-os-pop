@@ -57,7 +57,9 @@ Suites: $UBUNTU_SUITE-security
 Components: main restricted universe multiverse
 Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 S
-rm -f "$CH/etc/apt/sources.list"
+# sources.list só com um aviso (os repositórios ficam no sources.list.d): o instalador do Pop
+# (distinst) abre esse arquivo no fim da instalação e para com erro se ele não existir
+echo "# Os repositórios do Doors OS ficam em /etc/apt/sources.list.d/" > "$CH/etc/apt/sources.list"
 mount --bind /dev "$CH/dev"; mount --bind /dev/pts "$CH/dev/pts"
 mount -t proc proc "$CH/proc"; mount -t sysfs sys "$CH/sys"; mount -t tmpfs tmpfs "$CH/run"
 trap desmontar EXIT
