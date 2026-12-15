@@ -71,7 +71,7 @@ index 6def488..5a46402 100644
                              loader.as_ref(),
                          ][..];
 diff --git a/src/installer/steps/configure/chroot_conf.rs b/src/installer/steps/configure/chroot_conf.rs
-index 1e6c87a..3573a49 100644
+index 1e6c87a..32dda75 100644
 --- a/src/installer/steps/configure/chroot_conf.rs
 +++ b/src/installer/steps/configure/chroot_conf.rs
 @@ -108,7 +108,9 @@ impl<'a> ChrootConfigurator<'a> {
@@ -85,6 +85,17 @@ index 1e6c87a..3573a49 100644
              let sources_path = "/etc/apt/sources.list.d/cdrom.sources";
              if Path::new(sources_path).exists() {
                  info!("apt-cdrom already configured in {}", sources_path);
+@@ -167,7 +169,9 @@ impl<'a> ChrootConfigurator<'a> {
+ 
+     /// Disable that repository, now that they system has been installed.
+     pub fn cdrom_disable(&self) -> io::Result<()> {
+-        if Path::new("/cdrom").exists() {
++        // Doors OS: o mesmo teste do cdrom_add. Sem repositório no pendrive não há o que desligar,
++        // e o /etc/apt/sources.list nem existe (o Ubuntu 26.04 só usa o ubuntu.sources).
++        if Path::new("/cdrom/dists").exists() {
+             let sources_path = "/etc/apt/sources.list.d/cdrom.sources";
+             if Path::new(sources_path).exists() {
+                 info!("removing apt-cdrom source in {}", sources_path);
 diff --git a/src/installer/steps/configure/mod.rs b/src/installer/steps/configure/mod.rs
 index a5a5b65..e173ce1 100644
 --- a/src/installer/steps/configure/mod.rs
