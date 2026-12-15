@@ -40,6 +40,10 @@ language-pack-pt
 language-pack-gnome-pt
 locales
 keyboard-configuration
+# teclado no terminal de texto (TTY); o instalador do Pop roda "openvt ... console-setup.sh reload"
+# no sistema instalado e para com erro sem eles
+console-setup
+kbd
 cups
 bluez
 # reconhecer celulares no USB (MTP); sem ele o udev registra erro do mtp-probe
