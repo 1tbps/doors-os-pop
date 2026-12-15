@@ -17,6 +17,19 @@ Debian, que são KDE.
 
 As decisões completas estão em [`docs/decisoes.md`](docs/decisoes.md).
 
+## Telas
+
+Doors OS 26.04 Arco dev 2, a primeira ISO, na sessão ao vivo do pendrive (máquina virtual, 1920×1080).
+
+| | |
+|---|---|
+| ![Área de trabalho](docs/telas/02-area-de-trabalho.png) | ![Aplicativos](docs/telas/03-menu.png) |
+| Área de trabalho (COSMIC) | Aplicativos |
+| ![Arquivos](docs/telas/04-arquivos.png) | ![Terminal com o fastfetch](docs/telas/05-terminal.png) |
+| Arquivos | Terminal com o fastfetch |
+| ![Instalador](docs/telas/06-instalador.png) | ![Tela de inicialização](docs/telas/01-inicializacao.png) |
+| Instalador (o do Pop) | Tela de inicialização |
+
 ## Estrutura
 
 | Caminho | Conteúdo |
