@@ -4,7 +4,7 @@ Cada arte: fundo azul-noite em círculo, anel azul do Doors e a porta do logo co
 import base64, os, sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-SAIDA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(AQUI, "svg")  # SVGs gerados (não vão para o git)
+SAIDA = sys.argv[1] if len(sys.argv) > 1 else os.path.join(AQUI, "svg")
 os.makedirs(SAIDA, exist_ok=True)
 
 def b64(nome):
@@ -92,9 +92,9 @@ def disco():
 def anel_progresso(p=0.68):
     import math
     r = 330; a = 2 * math.pi * r
-    return f'''<circle cx="500" cy="520" r="{r}" fill="none" stroke="#1d3c66" stroke-width="30"/>
-<circle cx="500" cy="520" r="{r}" fill="none" stroke="#47a1e6" stroke-width="30" stroke-linecap="round"
- stroke-dasharray="{a*p} {a}" transform="rotate(-90 500 520)"/>'''
+    return f'''<circle cx="500" cy="500" r="{r}" fill="none" stroke="#1d3c66" stroke-width="30"/>
+<circle cx="500" cy="500" r="{r}" fill="none" stroke="#47a1e6" stroke-width="30" stroke-linecap="round"
+ stroke-dasharray="{a*p} {a}" transform="rotate(-90 500 500)"/>'''
 
 def check(x=700, y=700):
     return f'''<g transform="translate({x},{y})"><circle r="95" fill="#3fbf7f" stroke="#06101c" stroke-width="10"/>
@@ -116,7 +116,7 @@ ARTES = {
     "try-install": porta_aberta(440, 520, 500) + pendrive(740, 640),
     "disks": disco(),
     "encrypt": OURO + porta(500, 430, 430) + cadeado(500, 700, 0.95),
-    "progress": anel_progresso() + porta(500, 525, 430),
+    "progress": anel_progresso() + porta(500, 500, 430),
     "success": porta_aberta(480, 520, 520) + check(720, 700),
     "issue": porta(440, 520, 470) + alerta(),
     "error": porta(440, 520, 470) + alerta(cor="#e5534b"),

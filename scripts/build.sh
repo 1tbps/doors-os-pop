@@ -171,6 +171,13 @@ esac
 . "$R/packages/distinst/fonte.env"
 no_chroot dpkg --compare-versions "$VER_DISTINST" ge "$VERSAO_POP+doors$DOORS_REV" \
   || { echo "ERRO: o distinst publicado ($VER_DISTINST) é anterior ao +doors$DOORS_REV (publique: Actions > Publicar distinst)" >&2; exit 1; }
+# instalador do Doors (packages/pop-installer: português do Brasil primeiro e tradução completa);
+# sem ele a ISO sai com o do Pop (lista de idiomas em inglês), com aviso
+VER_INSTALADOR=$(no_chroot dpkg-query -W --showformat='${Version}' pop-installer)
+case "$VER_INSTALADOR" in
+  *+doors*) echo "instalador do Doors: $VER_INSTALADOR" ;;
+  *) echo "AVISO: o instalador ($VER_INSTALADOR) é o do Pop, não o do Doors (publique: Actions > Publicar instalador)" >&2 ;;
+esac
 no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/ao-vivo.lista"
 comm -13 "$W/sistema.lista" "$W/ao-vivo.lista" > "$W/manifest-remove"
 
