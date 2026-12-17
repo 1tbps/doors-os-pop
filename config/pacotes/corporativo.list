@@ -12,7 +12,7 @@ cifs-utils
 smbclient
 keyutils
 systemd-timesyncd
-kdialog
+zenity
 dbus-bin
 # VPN SSTP (a tela de configuração já vem no plasma-nm)
 sstp-client

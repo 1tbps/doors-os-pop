@@ -28,10 +28,10 @@ Instalador (o do Pop)
 - Motor (distinst) do Doors, publicado no APT do Doors com versão "+doorsN" (packages/distinst): o do Pop instala systemd-boot (sem Secure Boot) para o Pop e para em erro com um nome que não conhece. O do Doors instala, para o Doors OS, o mesmo boot do Pop (systemd-boot e kernelstub, com "quiet splash" para a tela de boot do Doors; desde 17/12/2026, antes era GRUB e shim) e a entrada "Doors OS (Pop)" na placa-mãe. O pendrive continua abrindo pelo shim e GRUB assinados (com ou sem Secure Boot); eles saem na instalação. Não usa a ISO como repositório de pacotes (a do Doors não tem um) e troca o nome de fábrica do computador de "pop-os" para "doors".
 - Instalador recompilado pelo Doors (packages/pop-installer, "+doorsN" no APT do Doors, Actions > Publicar instalador): português do Brasil primeiro na lista de idiomas, já com o Brasil escolhido (e o teclado brasileiro em seguida), e tradução completa para o português do Brasil (a do Pop deixava metade das telas em inglês).
 - Sem a tela de opcionais do Calamares: Digitação e Corporativo vêm instalados; o resto pelo "Programas opcionais" depois de instalar.
+- Janelas do "Programas opcionais", do Corporativo (Entrar no domínio, Pasta do scanner) e do "Patrimônio do computador": as do zenity (GTK, com o tema do COSMIC) desde 17/12/2026, no lugar das do KDE (kdialog). Os mesmos scripts usam o kdialog quando a sessão é o KDE Plasma (Ubuntu e Debian).
 - Menu de boot: o do systemd-boot, escondido como no Pop (aparece segurando a barra de espaço no boot). Sem o doors-grub-tema.
 
 A fazer
-- Janelas do "Programas opcionais" e do Corporativo ainda são as do KDE (kdialog): trocar por janelas do COSMIC/GTK.
 - Nome do hotspot = nome do computador (no KDE é pelo plasma-nm) e ícones na área de trabalho no primeiro login.
 - Acesso remoto: o xrdp do Doors abre o Plasma X11; no COSMIC (só Wayland) ainda não há equivalente.
 - Tema GTK3 é o Yaru (do Ubuntu) nos apps GTK3, como o instalador; o Pop usa o Pop (pop-gtk-theme).
