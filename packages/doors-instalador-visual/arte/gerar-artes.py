@@ -110,6 +110,36 @@ def pendrive(x=730, y=650):
 <rect x="-20" y="-172" width="14" height="18" fill="#06101c"/><rect x="6" y="-172" width="14" height="18" fill="#06101c"/>
 <image href="{PORTA}" x="-45" y="-80" width="90" height="90"/></g>'''
 
+def porta_aberta2(x=500, y=520, tam=500, interior="dia"):
+    s = tam / 512; ox, oy = x - tam/2, y - tam/2
+    vao = "M132 462 V244 C132 144 188 78 256 78 C324 78 380 144 380 244 V462 Z"
+    if interior == "dia":
+        dentro = '''<rect x="100" y="60" width="320" height="420" fill="url(#ceuDia)"/>
+ <circle cx="300" cy="230" r="46" fill="#fff4c2"/><circle cx="300" cy="230" r="70" fill="#fff4c2" opacity="0.35"/>
+ <path d="M100 400 C170 340 240 350 300 380 C340 360 390 350 420 365 V480 H100 Z" fill="#5fbf7a"/>
+ <path d="M100 430 C180 395 280 405 420 420 V480 H100 Z" fill="#3f9e5e"/>'''
+    else:
+        dentro = f'''<rect x="100" y="60" width="320" height="420" fill="url(#ceuNoite)"/>
+ <g fill="#fff"><circle cx="200" cy="140" r="4"/><circle cx="320" cy="120" r="3"/><circle cx="270" cy="200" r="3"/><circle cx="350" cy="260" r="4"/><circle cx="170" cy="260" r="3"/></g>
+ <path d="M190 330 h140 l-30 40 l-25 60 l-15 -45 l-30 -20 Z" fill="#8a5a32"/><path d="M185 330 C210 300 300 300 335 330 Z" fill="#5fbf7a"/>
+ <circle cx="230" cy="315" r="16" fill="#3f9e5e"/><circle cx="290" cy="312" r="20" fill="#3f9e5e"/>'''
+    return f'''<defs>
+ <linearGradient id="ceuDia" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7cc4f5"/><stop offset="0.75" stop-color="#ffe3a3"/></linearGradient>
+ <linearGradient id="ceuNoite" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#2a1f5c"/><stop offset="1" stop-color="#3c6fb0"/></linearGradient>
+ <linearGradient id="folha" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#47a1e6"/><stop offset="1" stop-color="#2a76b8"/></linearGradient>
+ <linearGradient id="chao" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffe7a0" stop-opacity="0.55"/><stop offset="1" stop-color="#ffe7a0" stop-opacity="0"/></linearGradient>
+ <clipPath id="vao"><path d="{vao}"/></clipPath>
+</defs>
+<g transform="translate({ox},{oy}) scale({s})">
+ <path d="M130 490 L390 490 L480 580 L40 580 Z" fill="url(#chao)"/>
+ <path d="M92 462 V236 C92 112 166 34 256 34 C346 34 420 112 420 236 V462 Z" fill="url(#madeira)" stroke="#2a1b10" stroke-width="12" stroke-linejoin="round"/>
+ <g clip-path="url(#vao)">{dentro}</g>
+ <path d="{vao}" fill="none" stroke="#2a1b10" stroke-width="8"/>
+ <rect x="62" y="458" width="388" height="30" rx="10" fill="#b98352" stroke="#2a1b10" stroke-width="10"/>
+</g>'''
+
+MAD = '<defs><linearGradient id="madeira" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a32"/><stop offset="0.5" stop-color="#b07a48"/><stop offset="1" stop-color="#7d4f2b"/></linearGradient></defs>'
+
 ARTES = {
     "language": porta(400, 560, 470) + balao(560, 210, "Olá") + balao(640, 380, "Hello", "#47a1e6", "#fff") + balao(560, 550, "Hola", "#f6cf6a"),
     "keyboard": porta(500, 410, 430) + teclado(610),
@@ -117,7 +147,7 @@ ARTES = {
     "disks": disco(),
     "encrypt": OURO + porta(500, 430, 430) + cadeado(500, 700, 0.95),
     "progress": anel_progresso() + porta(500, 500, 430),
-    "success": porta_aberta(480, 520, 520) + check(720, 700),
+    "success": MAD + porta_aberta2(490, 520, 540, "noite") + check(720, 710),
     "issue": porta(440, 520, 470) + alerta(),
     "error": porta(440, 520, 470) + alerta(cor="#e5534b"),
     "create-account": f'<clipPath id="rosto"><circle cx="500" cy="500" r="300"/></clipPath><circle cx="500" cy="500" r="312" fill="#47a1e6"/><image href="{FACE}" x="200" y="200" width="600" height="600" clip-path="url(#rosto)"/>',
