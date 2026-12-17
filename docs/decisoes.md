@@ -29,6 +29,8 @@ Instalador (o do Pop)
 - Instalador recompilado pelo Doors (packages/pop-installer, "+doorsN" no APT do Doors, Actions > Publicar instalador): português do Brasil primeiro na lista de idiomas, já com o Brasil escolhido (e o teclado brasileiro em seguida), e tradução completa para o português do Brasil (a do Pop deixava metade das telas em inglês).
 - Sem a tela de opcionais do Calamares: Digitação e Corporativo vêm instalados; o resto pelo "Programas opcionais" depois de instalar.
 - Janelas do "Programas opcionais", do Corporativo (Entrar no domínio, Pasta do scanner) e do "Patrimônio do computador": as do zenity (GTK, com o tema do COSMIC) desde 17/12/2026, no lugar das do KDE (kdialog). Os mesmos scripts usam o kdialog quando a sessão é o KDE Plasma (Ubuntu e Debian).
+- Etiqueta no papel de parede (doors-etiqueta): no COSMIC quem mostra é o conky (Wayland), que não vem no sistema; entra pelo "Programas opcionais" > "Etiqueta no papel de parede" (17/12/2026). O doors-etiqueta continua instalado (Patrimônio do computador e número de série).
+- Conexão a outros computadores (17/12/2026): Remmina (RDP, VNC e SSH, do repositório do Ubuntu) e Thincast (o RDP mais completo, Flatpak do Flathub) nos "Programas opcionais". No Doors Ubuntu e Debian também na tela "Opcionais" do Calamares.
 - Menu de boot: o do systemd-boot, escondido como no Pop (aparece segurando a barra de espaço no boot). Sem o doors-grub-tema.
 
 A fazer
