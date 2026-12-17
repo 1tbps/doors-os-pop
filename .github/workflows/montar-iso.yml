@@ -71,7 +71,7 @@ jobs:
           cd /mnt/doors/isos
           partes_windows=$(ls "$ISO".parte* | paste -sd + | sed 's/+/ + /g')
           cat > notas.md <<N
-          ISO de teste: **$titulo** (base Pop!_OS ), montada em $(date -u +%d/%m/%Y).
+          ISO de teste: **$titulo** (base Pop!_OS $UBUNTU_VERSION), montada em $(date -u +%d/%m/%Y).
 
           A ISO está dividida em partes por causa do limite de 2 GB do GitHub. Baixe todas as partes e junte:
 
