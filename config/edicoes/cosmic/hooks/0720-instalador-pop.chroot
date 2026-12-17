@@ -1,6 +1,7 @@
 #!/bin/sh
-# Instalador do Pop na sessão ao vivo: só o nome no menu muda ("Install Pop!_OS" vira
-# "Instalar o Doors OS"); as telas e o visual são os do Pop. Ele sai do sistema instalado
+# Instalador do Pop na sessão ao vivo: o nome no menu muda ("Install Pop!_OS" vira
+# "Instalar o Doors OS"); as telas são as do Pop. As cores e os desenhos do Doors vêm do pacote
+# doors-instalador-visual (scripts/build.sh). Os dois saem do sistema instalado
 # (filesystem.manifest-remove).
 set -e
 f=/usr/share/applications/io.elementary.installer.desktop

@@ -155,6 +155,11 @@ no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/sistema.lista"
 no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
   distinst pop-installer pop-installer-dracut gparted expect dmsetup x11-xserver-utils \
   shim-signed grub-efi-amd64-signed
+# Cores e desenhos do Doors no instalador (packages/doors-instalador-visual): montado aqui, como o
+# doors-release, e só no pendrive (entra no manifest-remove junto com o instalador)
+deb=$("$R/scripts/empacotar-raiz.sh" doors-instalador-visual "$CH/tmp/doors-debs" "$DOORS_VERSION")
+no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+rm -rf "$CH/tmp/doors-debs"
 # (sem "| grep -q": com o pipefail, o grep sai cedo, o dpkg-query morre de SIGPIPE e o teste falha)
 VER_DISTINST=$(no_chroot dpkg-query -W --showformat='${Version}' libdistinst)
 case "$VER_DISTINST" in
@@ -166,6 +171,13 @@ esac
 . "$R/packages/distinst/fonte.env"
 no_chroot dpkg --compare-versions "$VER_DISTINST" ge "$VERSAO_POP+doors$DOORS_REV" \
   || { echo "ERRO: o distinst publicado ($VER_DISTINST) é anterior ao +doors$DOORS_REV (publique: Actions > Publicar distinst)" >&2; exit 1; }
+# instalador do Doors (packages/pop-installer: português do Brasil primeiro e tradução completa);
+# sem ele a ISO sai com o do Pop (lista de idiomas em inglês), com aviso
+VER_INSTALADOR=$(no_chroot dpkg-query -W --showformat='${Version}' pop-installer)
+case "$VER_INSTALADOR" in
+  *+doors*) echo "instalador do Doors: $VER_INSTALADOR" ;;
+  *) echo "AVISO: o instalador ($VER_INSTALADOR) é o do Pop, não o do Doors (publique: Actions > Publicar instalador)" >&2 ;;
+esac
 no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/ao-vivo.lista"
 comm -13 "$W/sistema.lista" "$W/ao-vivo.lista" > "$W/manifest-remove"
 
