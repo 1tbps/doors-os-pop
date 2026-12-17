@@ -152,9 +152,18 @@ no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/sistema.lista"
 # systemd-boot.
 # x11-xserver-utils: o io.elementary.installer.wrapper chama o xhost para o instalador (root, pelo
 # pkexec) abrir a janela; sem ele, "cannot open display" e o atalho não abre nada
+# bootctl de mentira durante esta etapa: o shim-signed dispara o gatilho do systemd-boot, que roda
+# "esp=$(bootctl --print-esp-path)" com set -e; no chroot não há partição EFI, o bootctl sai com
+# erro e a montagem para ("old systemd-boot package postinst ... exit status 1"). O de mentira
+# não acha partição nenhuma e sai sem erro; o de verdade volta logo depois.
+no_chroot dpkg-divert --quiet --local --rename --add /usr/bin/bootctl
+printf '#!/bin/sh\n# bootctl de mentira da montagem da ISO (scripts/build.sh)\nexit 0\n' > "$CH/usr/bin/bootctl"
+chmod 755 "$CH/usr/bin/bootctl"
 no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
   distinst pop-installer pop-installer-dracut gparted expect dmsetup x11-xserver-utils \
   shim-signed grub-efi-amd64-signed
+rm -f "$CH/usr/bin/bootctl"
+no_chroot dpkg-divert --quiet --local --rename --remove /usr/bin/bootctl
 # Cores e desenhos do Doors no instalador (packages/doors-instalador-visual): montado aqui, como o
 # doors-release, e só no pendrive (entra no manifest-remove junto com o instalador)
 deb=$("$R/scripts/empacotar-raiz.sh" doors-instalador-visual "$CH/tmp/doors-debs" "$DOORS_VERSION")
