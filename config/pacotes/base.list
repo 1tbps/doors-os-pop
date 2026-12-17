@@ -46,11 +46,9 @@ libmtp-runtime
 pipewire-audio
 ufw
 openssh-server
-# Janelas do "Programas opcionais" e do "Instalar o que faltou" (ainda as do KDE; trocar por
-# janelas do COSMIC é trabalho a fazer)
-kdialog
-# barra de progresso do "Programas opcionais" (kdialog --progressbar é controlada pelo D-Bus)
-qdbus-qt6
+# Janelas do "Programas opcionais", do Corporativo e do "Patrimônio do computador": no COSMIC
+# são as do zenity (GTK, com o tema do COSMIC); no KDE (Ubuntu e Debian) continuam as do kdialog
+zenity
 pkexec
 xdg-user-dirs
 plymouth-theme-breeze
