@@ -18,6 +18,9 @@ Sistema
 - COSMIC do Pop, pacote por pacote (sem o pop-de-cosmic). O tiling, o espaçamento entre as janelas e os cantos arredondados já vêm no COSMIC: nada dos doors-kwin-* nem do script de espaço entre janelas do KDE.
 - Tela de login: cosmic-greeter. Energia: system76-power.
 - Papel de parede padrão: "Ilha flutuante no espaço sideral" (DoorsIlhaflutuante, do doors-papeis-de-parede), nos padrões do cosmic-bg desviados por dpkg-divert. Sem os papéis de parede do COSMIC e do Pop (cosmic-wallpapers, pop-wallpapers).
+- Aparência (17/12/2026, pedido do Fernando): só dois temas em Área de trabalho > Aparência, "Doors Escuro" (fundo #0f1b2d) e "Doors Claro" (fundo #f0f4f8), os dois com o destaque azul do Doors (#2f86cf); o escuro é o padrão. Ficam em /usr/local/share/cosmic (gerados por branding/tema-cosmic), que as Configurações leem antes dos temas do Pop (cosmic-theme-bundles, que o cosmic-settings exige e por isso continua instalado). O menu das Configurações é o do Pop.
+- Plano de fundo: só os papéis de parede do Doors (atalhos em /usr/share/backgrounds/doors); os do Pop saem (path-exclude no dpkg).
+- Dock: Chrome no lugar do Firefox e sem o botão Áreas de trabalho (padrões do COSMIC desviados por dpkg-divert, hook 0730).
 - O resto como no Doors Ubuntu: sem Snap, Flatpak + Flathub, Chrome e Firefox em .deb, Sublime, VLC, codecs, BTRFS + Timeshift, zram, firewall, ABNT2 + EUA internacional, impressoras, Corporativo, Digitação.
 
 Instalador (o do Pop)
@@ -28,7 +31,6 @@ Instalador (o do Pop)
 - Menu de boot: o do systemd-boot, escondido como no Pop (aparece segurando a barra de espaço no boot). Sem o doors-grub-tema.
 
 A fazer
-- Tema do Doors para o COSMIC (cores e destaque), se quiser algo além do visual do Pop.
 - Janelas do "Programas opcionais" e do Corporativo ainda são as do KDE (kdialog): trocar por janelas do COSMIC/GTK.
 - Nome do hotspot = nome do computador (no KDE é pelo plasma-nm) e ícones na área de trabalho no primeiro login.
 - Acesso remoto: o xrdp do Doors abre o Plasma X11; no COSMIC (só Wayland) ainda não há equivalente.
