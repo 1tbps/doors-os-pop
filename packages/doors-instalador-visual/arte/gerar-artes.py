@@ -113,7 +113,7 @@ def pendrive(x=730, y=650):
 ARTES = {
     "language": porta(400, 560, 470) + balao(560, 210, "Olá") + balao(640, 380, "Hello", "#47a1e6", "#fff") + balao(560, 550, "Hola", "#f6cf6a"),
     "keyboard": porta(500, 410, 430) + teclado(610),
-    "try-install": porta_aberta(440, 520, 500) + pendrive(740, 640),
+    "try-install": porta(500, 500, 540),
     "disks": disco(),
     "encrypt": OURO + porta(500, 430, 430) + cadeado(500, 700, 0.95),
     "progress": anel_progresso() + porta(500, 500, 430),
