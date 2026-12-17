@@ -21,5 +21,6 @@
 - O visual do Doors Pop é o do Pop!_OS no COSMIC: só o nome, o logo e os papéis de parede são do
   Doors. O instalador tem as cores e os desenhos do Doors (packages/doors-instalador-visual).
 - O que é de uma área de trabalho fica em `config/edicoes/<edição>` (hoje só `cosmic`).
-- Commits que não devem montar ISO levam `[skip ci]` na mensagem.
+- A ISO só é montada quando o Fernando manda (Actions > Montar ISO > Run workflow); mesclar no main
+  não monta nada. Os workflows de publicar também são só manuais.
 - Decisões completas: `docs/decisoes.md`.
