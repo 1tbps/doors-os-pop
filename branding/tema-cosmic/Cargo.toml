@@ -1,0 +1,13 @@
+[package]
+name = "tema-doors"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+# Mesma libcosmic do COSMIC (o Theme e o ThemeBuilder saem no formato que as Configurações leem).
+[dependencies]
+cosmic-theme = { git = "https://github.com/pop-os/libcosmic", rev = "b3ce212e93c56e12686626cbf28c9b8a845be7e0" }
+cosmic-config = { git = "https://github.com/pop-os/libcosmic", rev = "b3ce212e93c56e12686626cbf28c9b8a845be7e0", default-features = false, features = ["macro"] }
+ron = "0.12"
+palette = "0.7"
+serde = "1"
