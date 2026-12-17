@@ -1,21 +1,16 @@
-# Sistema base e boot (Secure Boot pelo shim e GRUB assinados do Ubuntu).
-# Kernel do Ubuntu, assinado pela Canonical: o linux-system76 do Pop não é, e com o Secure Boot
-# ligado não daria boot.
+# Sistema base e boot: systemd-boot e kernelstub, como no Pop (sem Secure Boot; decidido em 17/12/2026).
+# Kernel do Ubuntu (linux-generic).
 ubuntu-minimal
 ubuntu-standard
 linux-generic
 # initramfs: o dracut, como no Ubuntu 26.04 e no Pop (a sessão ao vivo também sobe por ele)
 dracut
-shim-signed
-grub-efi-amd64-signed
-grub-efi-amd64
-# menu do GRUB com o tema Breeze (o Starfield fica como opção)
-grub-theme-breeze
-grub-theme-starfield
-mokutil
-# entrada "Doors OS (Pop)" na placa-mãe (gravada pelo instalador; /usr/lib/doors/efi-nome)
+# carregador de boot do sistema instalado; o kernelstub (do Pop) copia o kernel para a partição EFI
+# e grava as opções ("quiet splash": tela de boot do Doors). Configuração: /etc/kernelstub/configuration
+systemd-boot
+kernelstub
+# entrada "Doors OS (Pop)" na placa-mãe (gravada pelo instalador)
 efibootmgr
-os-prober
 btrfs-progs
 # initramfs comprimido com zstd (sem ele o update-initramfs avisa "No zstd")
 zstd

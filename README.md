@@ -4,11 +4,11 @@ A versão COSMIC do Doors OS: o Pop!_OS 26.04 (Ubuntu 26.04 LTS + repositório d
 nome, os papéis de parede e os componentes do Doors. Ao lado do Doors base Ubuntu e do Doors base
 Debian, que são KDE.
 
-- Base: Ubuntu 26.04 LTS "resolute" + repositório do Pop!_OS, só amd64, Secure Boot ligado (kernel do Ubuntu).
+- Base: Ubuntu 26.04 LTS "resolute" + repositório do Pop!_OS, só amd64, kernel do Ubuntu. Boot do sistema instalado pelo systemd-boot, como no Pop: precisa do Secure Boot desligado.
 - Versão: número do Ubuntu + codinome de tipo de porta (26.04 **Arco**). Em desenvolvimento: `26.04~devN`.
 - COSMIC do Pop (tiling, espaçamento e cantos arredondados de fábrica), com o visual do Pop.
   Papel de parede padrão: a ilha flutuante no espaço, do Doors.
-- Instalador do Pop, com o motor (`distinst`) do Doors para instalar GRUB e shim (`packages/distinst`).
+- Instalador do Pop, com o motor (`distinst`) do Doors, que instala o systemd-boot como no Pop (`packages/distinst`).
 - Sem Snap, Flatpak de fábrica; pacotes próprios no repositório APT único do Doors, `doors-os-apt`
   (suíte `pop-resolute`).
 - Os componentes comuns às versões do Doors (Digitação, etiqueta, papéis de parede, Corporativo...)
