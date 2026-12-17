@@ -6,6 +6,10 @@
 #   /usr/local/share vem antes da /usr/share, então os do Pop (cosmic-theme-bundles, que o
 #   cosmic-settings exige) somem da lista. Lá também fica o tema padrão de quem entra pela
 #   primeira vez (com.system76.CosmicTheme.Dark/Light), com o destaque azul #2f86cf.
+# - Programas GTK3 e GTK4: com.system76.CosmicTk/v1/apply_theme_global = true (o "Aplicar este
+#   tema aos aplicativos GNOME" da Aparência) já ligado. O COSMIC usa o adw-gtk3 e escreve as
+#   cores do tema (as do Doors) em ~/.config/gtk-4.0/cosmic, no lugar do "Pop-dark" do
+#   cosmic-session, que não está instalado (o pop-gtk-theme vem com o pop-default-settings).
 # - Plano de fundo: a lista mostra a /usr/share/backgrounds. Entram os papéis de parede do
 #   Doors (atalhos para o doors-papeis-de-parede) e saem os do Pop.
 # - Dock: Chrome no lugar do Firefox e sem o botão "Áreas de trabalho". Os arquivos do
