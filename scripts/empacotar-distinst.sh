@@ -22,7 +22,7 @@ VER="$VERSAO_POP+doors$DOORS_REV"
 # 0.3.2~... menor; a versão certa é a do Pop + "+doors", maior que a publicada por eles
 DEBEMAIL="noreply@doors-os.invalid" DEBFULLNAME="Doors OS Project" \
   dch -b --newversion "$VER" --distribution resolute --force-distribution \
-  "Doors OS: GRUB e shim (Secure Boot) e nome do computador para o Doors OS (packages/distinst/doors.patch)."
+  "Doors OS: systemd-boot e kernelstub (como no Pop) e nome do computador para o Doors OS (packages/distinst/doors.patch)."
 dpkg-buildpackage -b -us -uc
 cp ../*.deb "$OUT/"
 ls -1 "$OUT"/*.deb

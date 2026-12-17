@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Gera a ISO do Doors OS base Pop!_OS (Ubuntu 26.04 + repositório do Pop). Roda DENTRO do container de build
-# (scripts/builder.sh no Mac, ou o GitHub Actions). Só UEFI, com Secure Boot.
+# (scripts/builder.sh no Mac, ou o GitHub Actions). Só UEFI. O sistema instalado usa systemd-boot (como o
+# Pop), então dá boot só com o Secure Boot desligado; o pendrive (GRUB e shim) abre com ele ligado ou não.
 #
 #   scripts/build.sh [edição]   edição = uma pasta de config/edicoes (padrão: cosmic)
 #
@@ -91,6 +92,10 @@ chave https://packages.mozilla.org/apt/repo-signing-key.gpg "$CH/usr/share/keyri
 # (conferida em 13/12/2026). Depois o pacote pop-keyring, do próprio Pop, assume o mesmo arquivo
 # e o mantém atualizado; por isso o doors-release não leva a chave, só depende do pop-keyring
 install -m 644 "$R/config/chaves/pop-archive-keyring.gpg" "$CH/usr/share/keyrings/"
+# configuração do kernelstub antes dos pacotes, com o modo ao vivo ligado (como na ISO do Pop): sem
+# ela, o kernelstub roda na instalação do kernel dentro do chroot e para a montagem. O instalador
+# desliga o modo ao vivo no sistema instalado.
+mkdir -p "$CH/etc/kernelstub"; cp "$R/config/includes/etc/kernelstub/configuration" "$CH/etc/kernelstub/"
 tem=$(gpg --show-keys --with-colons "$CH/usr/share/keyrings/pop-archive-keyring.gpg" | awk -F: '/^fpr/ { print $10; exit }')
 [ "$tem" = 63C46DF0140D738961429F4E204DD8AEC33A7AFF ] || { echo "ERRO: chave do Pop não confere: $tem" >&2; exit 1; }
 sed -e "s|@POP_APT_URL@|$POP_APT_URL|" -e "s|@UBUNTU_SUITE@|$UBUNTU_SUITE|" \
@@ -141,18 +146,26 @@ rm -rf "$CH/tmp/doors-debs" "$CH/tmp/doors-extra"
 
 # Sessão ao vivo com o instalador do Pop. O que entra só aqui sai do sistema instalado: o
 # instalador remove o que estiver no filesystem.manifest-remove. O distinst é o do Doors
-# (APT do Doors, versão +doors: GRUB e shim; ver packages/distinst).
+# (APT do Doors, versão +doors: systemd-boot como no Pop; ver packages/distinst).
 no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/sistema.lista"
+# shim-signed e grub-efi-amd64-signed: só o boot do pendrive (etapa 8); o sistema instalado usa o
+# systemd-boot.
 # x11-xserver-utils: o io.elementary.installer.wrapper chama o xhost para o instalador (root, pelo
 # pkexec) abrir a janela; sem ele, "cannot open display" e o atalho não abre nada
 no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
-  distinst pop-installer pop-installer-dracut gparted expect dmsetup x11-xserver-utils
+  distinst pop-installer pop-installer-dracut gparted expect dmsetup x11-xserver-utils \
+  shim-signed grub-efi-amd64-signed
 # (sem "| grep -q": com o pipefail, o grep sai cedo, o dpkg-query morre de SIGPIPE e o teste falha)
 VER_DISTINST=$(no_chroot dpkg-query -W --showformat='${Version}' libdistinst)
 case "$VER_DISTINST" in
   *+doors*) echo "distinst do Doors: $VER_DISTINST" ;;
   *) echo "ERRO: o distinst instalado ($VER_DISTINST) não é o do Doors (publique: Actions > Publicar distinst)" >&2; exit 1 ;;
 esac
+# o distinst tem de ser o da revisão de packages/distinst/fonte.env (ou mais nova): uma antiga
+# instalaria outro carregador de boot (até o doors3, GRUB, que não está mais na ISO)
+. "$R/packages/distinst/fonte.env"
+no_chroot dpkg --compare-versions "$VER_DISTINST" ge "$VERSAO_POP+doors$DOORS_REV" \
+  || { echo "ERRO: o distinst publicado ($VER_DISTINST) é anterior ao +doors$DOORS_REV (publique: Actions > Publicar distinst)" >&2; exit 1; }
 no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/ao-vivo.lista"
 comm -13 "$W/sistema.lista" "$W/ao-vivo.lista" > "$W/manifest-remove"
 
@@ -196,7 +209,7 @@ cp "$W/manifest-remove" "$IMG/casper/filesystem.manifest-remove"
 du -sx --block-size=1 "$CH" | cut -f1 > "$IMG/casper/filesystem.size"
 mksquashfs "$CH" "$IMG/casper/filesystem.squashfs" -comp zstd -Xcompression-level 19 -noappend -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*'
 
-etapa "8. Boot UEFI com Secure Boot (shim e GRUB assinados pela Microsoft/Canonical)"
+etapa "8. Boot UEFI do pendrive (shim e GRUB assinados pela Microsoft/Canonical; abre com ou sem Secure Boot)"
 shim=$CH/usr/lib/shim/shimx64.efi.dualsigned; [ -e "$shim" ] || shim=$CH/usr/lib/shim/shimx64.efi.signed.latest
 cp "$shim" "$IMG/EFI/boot/bootx64.efi"
 cp "$CH/usr/lib/shim/mmx64.efi" "$IMG/EFI/boot/mmx64.efi"
