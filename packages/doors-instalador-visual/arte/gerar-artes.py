@@ -147,7 +147,7 @@ ARTES = {
     "disks": disco(),
     "encrypt": OURO + porta(500, 430, 430) + cadeado(500, 700, 0.95),
     "progress": anel_progresso() + porta(500, 500, 430),
-    "success": MAD + porta_aberta2(490, 520, 540, "noite") + check(720, 710),
+    "success": MAD + porta_aberta2(500, 495, 540, "noite") + check(690, 690),
     "issue": porta(440, 520, 470) + alerta(),
     "error": porta(440, 520, 470) + alerta(cor="#e5534b"),
     "create-account": f'<clipPath id="rosto"><circle cx="500" cy="500" r="300"/></clipPath><circle cx="500" cy="500" r="312" fill="#47a1e6"/><image href="{FACE}" x="200" y="200" width="600" height="600" clip-path="url(#rosto)"/>',
