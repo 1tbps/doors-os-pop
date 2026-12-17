@@ -19,6 +19,7 @@ Sistema
 - Tela de login: cosmic-greeter. Energia: system76-power.
 - Papel de parede padrão: "Ilha flutuante no espaço sideral" (DoorsIlhaflutuante, do doors-papeis-de-parede), nos padrões do cosmic-bg desviados por dpkg-divert. Sem os papéis de parede do COSMIC e do Pop (cosmic-wallpapers, pop-wallpapers).
 - Aparência (17/12/2026, pedido do Fernando): só dois temas em Área de trabalho > Aparência, "Doors Escuro" (fundo #0f1b2d) e "Doors Claro" (fundo #f0f4f8), os dois com o destaque azul do Doors (#2f86cf); o escuro é o padrão. Ficam em /usr/local/share/cosmic (gerados por branding/tema-cosmic), que as Configurações leem antes dos temas do Pop (cosmic-theme-bundles, que o cosmic-settings exige e por isso continua instalado). O menu das Configurações é o do Pop.
+- Programas GTK3 e GTK4 (17/12/2026): com as cores do tema do COSMIC (Doors Claro e Doors Escuro), pelo "Aplicar este tema aos aplicativos GNOME" da Aparência, que já vem ligado (com.system76.CosmicTk/v1/apply_theme_global em /usr/local/share/cosmic). O COSMIC usa o adw-gtk3 e acompanha o modo claro/escuro. Não é o pop-gtk-theme: o "Pop-dark" que o cosmic-session pede vem com o pop-default-settings, bloqueado, e não tem as cores do Doors.
 - Plano de fundo: só os papéis de parede do Doors (atalhos em /usr/share/backgrounds/doors); os do Pop saem (path-exclude no dpkg).
 - Dock: Chrome no lugar do Firefox e sem o botão Áreas de trabalho (padrões do COSMIC desviados por dpkg-divert, hook 0730).
 - O resto como no Doors Ubuntu: sem Snap, Flatpak + Flathub, Chrome e Firefox em .deb, Sublime, VLC, codecs, BTRFS + Timeshift, zram, firewall, ABNT2 + EUA internacional, impressoras, Corporativo, Digitação.
@@ -36,4 +37,3 @@ Instalador (o do Pop)
 A fazer
 - Nome do hotspot = nome do computador (no KDE é pelo plasma-nm) e ícones na área de trabalho no primeiro login.
 - Acesso remoto: o xrdp do Doors abre o Plasma X11; no COSMIC (só Wayland) ainda não há equivalente.
-- Tema GTK3 é o Yaru (do Ubuntu) nos apps GTK3, como o instalador; o Pop usa o Pop (pop-gtk-theme).
