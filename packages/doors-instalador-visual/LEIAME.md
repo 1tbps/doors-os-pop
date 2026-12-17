@@ -9,7 +9,13 @@ junto com o instalador.
   `.os-installer` (a janela do instalador).
 - `raiz/usr/share/doors/instalador/*.png`: um desenho por passo, com o nome da classe CSS que o
   instalador usa (language, keyboard, disks, encrypt, progress, success, try-install, issue,
-  error, create-account).
+  error, create-account; o de "progress" é animado, veja abaixo).
+- `raiz/usr/share/doors/instalador/instalando/progress-NN.jpg`: os quadros do passo "Instalando",
+  a ilha flutuante (papel de parede padrão) parada e o céu girando atrás (uma volta por minuto,
+  `@keyframes doors-ceu` no gtk.css). Feitos pelo `arte/ceu-girando.py` a partir do
+  `arte/fontes/papeis/ilhaflutuante.jpg` do doors-componentes e do recorte da ilha
+  (`arte/ilha-mascara.png`, feito com o rembg, modelo birefnet-general-lite: `arte/recortar-ilha.py`):
+  `python3 arte/ceu-girando.py ilhaflutuante.jpg arte/ilha-mascara.png <saída> 24 600 0.62`.
 - `raiz/usr/share/pixmaps/faces/pop-robot.png`: a foto padrão da conta (caminho fixo no código
   do instalador), trocada pelo rosto do Doors por desvio do dpkg (preinst/postrm).
 
