@@ -1,0 +1,144 @@
+/* Doors OS: cores e desenhos do Doors no instalador do Pop (io.elementary.installer).
+ * O instalador roda como root (pkexec), então este é o gtk.css "de usuário" dele: vale por cima
+ * do tema Pop-dark e do CSS do próprio instalador. Tudo fica dentro de .os-installer (a janela
+ * do instalador), para não mudar outros programas. Pacote doors-instalador-visual (só no
+ * pendrive: sai do sistema instalado junto com o instalador). */
+
+@define-color doors_noite #0f1b2d;
+@define-color doors_barra #0a1421;
+@define-color doors_linha #14243b;
+@define-color doors_borda #1f3350;
+@define-color doors_azul #2f86cf;
+@define-color doors_azul_claro #47a1e6;
+@define-color doors_azul_escuro #2a76b8;
+@define-color doors_texto #f0f4f8;
+@define-color doors_texto_apagado #9fb3c8;
+
+/* janela e barra de título */
+.os-installer,
+.os-installer.background,
+.os-installer stack,
+.os-installer scrolledwindow,
+.os-installer viewport {
+    background-color: @doors_noite;
+    color: @doors_texto;
+}
+
+.os-installer headerbar,
+.os-installer .titlebar {
+    background-color: @doors_barra;
+    background-image: none;
+    border-color: @doors_barra;
+    box-shadow: none;
+    color: @doors_texto;
+}
+
+.os-installer .dim-label {
+    color: @doors_texto_apagado;
+}
+
+/* listas (idiomas, teclados, discos) */
+.os-installer list {
+    background-color: @doors_linha;
+    color: @doors_texto;
+    border-color: @doors_borda;
+}
+
+.os-installer list row,
+.os-installer list row:hover {
+    background-color: @doors_linha;
+    color: @doors_texto;
+}
+
+.os-installer list row:hover {
+    background-color: @doors_borda;
+}
+
+.os-installer list row:selected,
+.os-installer list row:selected:hover,
+.os-installer *:selected {
+    background-color: @doors_azul;
+    color: #ffffff;
+}
+
+/* botões */
+.os-installer button {
+    background-color: @doors_linha;
+    background-image: none;
+    border-color: @doors_borda;
+    box-shadow: none;
+    color: @doors_texto;
+    text-shadow: none;
+}
+
+.os-installer button:hover {
+    background-color: @doors_borda;
+}
+
+.os-installer button.suggested-action {
+    background-color: @doors_azul;
+    border-color: @doors_azul_escuro;
+    color: #ffffff;
+}
+
+.os-installer button.suggested-action:hover {
+    background-color: @doors_azul_claro;
+}
+
+.os-installer button.suggested-action:disabled {
+    background-color: @doors_linha;
+    color: @doors_texto_apagado;
+}
+
+/* caixas de texto (nome, usuário, senha) */
+.os-installer entry {
+    background-color: @doors_barra;
+    border-color: @doors_borda;
+    color: @doors_texto;
+    box-shadow: none;
+}
+
+.os-installer entry:focus {
+    border-color: @doors_azul;
+    box-shadow: inset 0 0 0 1px @doors_azul;
+}
+
+/* barra de progresso, marcadores e chaves */
+.os-installer progressbar trough {
+    background-color: @doors_linha;
+    border-color: @doors_borda;
+}
+
+.os-installer progressbar progress {
+    background-color: @doors_azul;
+    background-image: none;
+    border-color: @doors_azul_escuro;
+}
+
+.os-installer check:checked,
+.os-installer radio:checked,
+.os-installer switch:checked {
+    background-color: @doors_azul;
+    background-image: none;
+    border-color: @doors_azul_escuro;
+    color: #ffffff;
+}
+
+/* desenhos de cada passo: os do Doors no lugar dos do Pop, sem as animações */
+.os-installer .artwork {
+    animation: none;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.os-installer .artwork.language       { background-image: url("file:///usr/share/doors/instalador/language.png"); }
+.os-installer .artwork.keyboard       { background-image: url("file:///usr/share/doors/instalador/keyboard.png"); }
+.os-installer .artwork.try-install    { background-image: url("file:///usr/share/doors/instalador/try-install.png"); }
+.os-installer .artwork.disks          { background-image: url("file:///usr/share/doors/instalador/disks.png"); }
+.os-installer .artwork.encrypt        { background-image: url("file:///usr/share/doors/instalador/encrypt.png"); }
+.os-installer .artwork.progress       { background-image: url("file:///usr/share/doors/instalador/progress.png"); }
+.os-installer .artwork.success        { background-image: url("file:///usr/share/doors/instalador/success.png"); }
+.os-installer .artwork.issue          { background-image: url("file:///usr/share/doors/instalador/issue.png"); }
+.os-installer .artwork.error          { background-image: url("file:///usr/share/doors/instalador/error.png"); }
+.os-installer .artwork.create-account { background-image: url("file:///usr/share/doors/instalador/create-account.png"); }

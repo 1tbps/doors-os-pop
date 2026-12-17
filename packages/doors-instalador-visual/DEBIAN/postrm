@@ -1,0 +1,9 @@
+#!/bin/sh
+# Devolve a foto do Pop quando o pacote sai.
+set -e
+case "$1" in
+  remove|abort-install|disappear)
+    dpkg-divert --package doors-instalador-visual --remove --rename \
+      --divert /usr/share/pixmaps/faces/pop-robot.png.pop /usr/share/pixmaps/faces/pop-robot.png >/dev/null ;;
+esac
+exit 0

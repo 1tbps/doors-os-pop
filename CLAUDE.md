@@ -18,8 +18,8 @@
     | netplan, bloqueio do Snap | netplan, bloqueio do Snap | não existem |
 
   - No fim, diga o que foi aplicado em cada uma e o que não se aplicava (e por quê).
-- O visual do Doors Pop é o do Pop!_OS (COSMIC e instalador sem mudanças de aparência): só o nome,
-  o logo e os papéis de parede são do Doors.
+- O visual do Doors Pop é o do Pop!_OS no COSMIC: só o nome, o logo e os papéis de parede são do
+  Doors. O instalador tem as cores e os desenhos do Doors (packages/doors-instalador-visual).
 - O que é de uma área de trabalho fica em `config/edicoes/<edição>` (hoje só `cosmic`).
 - Commits que não devem montar ISO levam `[skip ci]` na mensagem.
 - Decisões completas: `docs/decisoes.md`.

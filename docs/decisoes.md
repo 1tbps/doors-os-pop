@@ -21,7 +21,7 @@ Sistema
 - O resto como no Doors Ubuntu: sem Snap, Flatpak + Flathub, Chrome e Firefox em .deb, Sublime, VLC, codecs, BTRFS + Timeshift, zram, firewall, ABNT2 + EUA internacional, impressoras, Corporativo, Digitação.
 
 Instalador (o do Pop)
-- O instalador do Pop (pop-installer), sem mudar telas nem visual; só o nome no menu ("Instalar o Doors OS"). A sessão ao vivo é a do Pop 26.04: dracut (dmsquash-live) e o pop-installer-dracut, que cria o usuário ao vivo e abre o instalador.
+- O instalador do Pop (pop-installer), com as mesmas telas e textos; o nome no menu é "Instalar o Doors OS". Desde 17/12/2026 tem as cores e os desenhos do Doors (pacote doors-instalador-visual, montado na ISO e só no pendrive): azul-noite com o azul da porta no lugar das cores do Pop, desenhos com a porta em cada passo no lugar dos robôs e foguetes, e o rosto do Doors como foto padrão da conta. Vem de um gtk.css do root (o instalador roda como root), sem recompilar o instalador. A sessão ao vivo é a do Pop 26.04: dracut (dmsquash-live) e o pop-installer-dracut, que cria o usuário ao vivo e abre o instalador.
 - Motor (distinst) do Doors, publicado no APT do Doors com versão "+doorsN" (packages/distinst): o do Pop instala systemd-boot (sem Secure Boot) para o Pop e para em erro com um nome que não conhece. O do Doors instala, para o Doors OS, o mesmo boot do Pop (systemd-boot e kernelstub, com "quiet splash" para a tela de boot do Doors; desde 17/12/2026, antes era GRUB e shim) e a entrada "Doors OS (Pop)" na placa-mãe. O pendrive continua abrindo pelo shim e GRUB assinados (com ou sem Secure Boot); eles saem na instalação. Não usa a ISO como repositório de pacotes (a do Doors não tem um) e troca o nome de fábrica do computador de "pop-os" para "doors".
 - Sem a tela de opcionais do Calamares: Digitação e Corporativo vêm instalados; o resto pelo "Programas opcionais" depois de instalar.
 - Menu de boot: o do systemd-boot, escondido como no Pop (aparece segurando a barra de espaço no boot). Sem o doors-grub-tema.
@@ -31,6 +31,5 @@ A fazer
 - Janelas do "Programas opcionais" e do Corporativo ainda são as do KDE (kdialog): trocar por janelas do COSMIC/GTK.
 - Nome do hotspot = nome do computador (no KDE é pelo plasma-nm) e ícones na área de trabalho no primeiro login.
 - Acesso remoto: o xrdp do Doors abre o Plasma X11; no COSMIC (só Wayland) ainda não há equivalente.
-- Logo do instalador: o do Pop é escolhido pelo NAME; para o Doors ele mostra a arte genérica do instalador (robô), não a do Doors (visto na 26.04 dev 2).
 - Instalador: a lista de idiomas começa em English (os quadrados do chinês/japonês/coreano foram resolvidos com o fonts-noto-cjk).
 - Tema GTK3 é o Yaru (do Ubuntu) nos apps GTK3, como o instalador; o Pop usa o Pop (pop-gtk-theme).

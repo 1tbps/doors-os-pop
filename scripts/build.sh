@@ -155,6 +155,11 @@ no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/sistema.lista"
 no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
   distinst pop-installer pop-installer-dracut gparted expect dmsetup x11-xserver-utils \
   shim-signed grub-efi-amd64-signed
+# Cores e desenhos do Doors no instalador (packages/doors-instalador-visual): montado aqui, como o
+# doors-release, e só no pendrive (entra no manifest-remove junto com o instalador)
+deb=$("$R/scripts/empacotar-raiz.sh" doors-instalador-visual "$CH/tmp/doors-debs" "$DOORS_VERSION")
+no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+rm -rf "$CH/tmp/doors-debs"
 # (sem "| grep -q": com o pipefail, o grep sai cedo, o dpkg-query morre de SIGPIPE e o teste falha)
 VER_DISTINST=$(no_chroot dpkg-query -W --showformat='${Version}' libdistinst)
 case "$VER_DISTINST" in
