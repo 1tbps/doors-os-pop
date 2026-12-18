@@ -53,6 +53,100 @@ index feebeba..297cd32 100644
                  } else if (lang_entry.countries.length == 0) {
                      configuration.country = null;
                  } else {
+diff --git a/src/Views/ProgressView.vala b/src/Views/ProgressView.vala
+index 6e18d12..7d3beb0 100644
+--- a/src/Views/ProgressView.vala
++++ b/src/Views/ProgressView.vala
+@@ -35,7 +35,11 @@ public class ProgressView : AbstractInstallerView {
+ 
+         terminal = new Terminal (LogHelper.get_default ().buffer);
+ 
+-        var artwork = new Gtk.Grid ();
++        // Doors OS: o céu girando de verdade atrás da ilha (DoorsCeu); sem as imagens, o desenho do CSS
++        Gtk.Widget artwork = DoorsCeu.criar ();
++        if (artwork == null) {
++            artwork = new Gtk.Grid ();
++        }
+         artwork.get_style_context ().add_class ("progress");
+         artwork.get_style_context ().add_class ("artwork");
+         artwork.vexpand = true;
+@@ -346,3 +350,76 @@ public class ProgressView : AbstractInstallerView {
+         };
+     }
+ }
++
++/* Doors OS: desenho do passo "Instalando". O céu (ceu.jpg) gira atrás da ilha e do anel (frente.png),
++ * uma volta por minuto, desenhado a cada quadro da tela. No lugar dos quadros prontos trocados pelo
++ * CSS, que o GTK 3 funde um no outro: o céu ficava duplicado e andava aos saltos. */
++public class DoorsCeu : Gtk.DrawingArea {
++    private const string PASTA = "/usr/share/doors/instalador/instalando/";
++    private const double SEGUNDOS_POR_VOLTA = 60.0;
++    private const double RAIO_CEU = 0.456;      // raio do céu, em fração do lado da frente.png
++
++    private Cairo.ImageSurface ceu;
++    private Cairo.ImageSurface frente;
++    private double angulo = 0.0;
++
++    public static DoorsCeu? criar () {
++        try {
++            var ceu = new Gdk.Pixbuf.from_file (PASTA + "ceu.jpg");
++            var frente = new Gdk.Pixbuf.from_file (PASTA + "frente.png");
++            return new DoorsCeu (ceu, frente);
++        } catch (Error e) {
++            warning ("céu do Doors: %s", e.message);
++            return null;
++        }
++    }
++
++    private DoorsCeu (Gdk.Pixbuf ceu, Gdk.Pixbuf frente) {
++        this.ceu = superficie (ceu);
++        this.frente = superficie (frente);
++        add_tick_callback ((widget, relogio) => {
++            var segundos = relogio.get_frame_time () / 1000000.0;
++            angulo = 2 * Math.PI * ((segundos % SEGUNDOS_POR_VOLTA) / SEGUNDOS_POR_VOLTA);
++            queue_draw ();
++            return Source.CONTINUE;
++        });
++    }
++
++    private static Cairo.ImageSurface superficie (Gdk.Pixbuf pixbuf) {
++        var s = new Cairo.ImageSurface (Cairo.Format.ARGB32, pixbuf.width, pixbuf.height);
++        var cr = new Cairo.Context (s);
++        Gdk.cairo_set_source_pixbuf (cr, pixbuf, 0, 0);
++        cr.paint ();
++        return s;
++    }
++
++    public override bool draw (Cairo.Context cr) {
++        double w = get_allocated_width (), h = get_allocated_height ();
++        double lado = frente.get_width ();
++        double escala = double.min (w, h) / lado;
++        if (escala <= 0) {
++            return false;
++        }
++
++        cr.save ();
++        cr.translate (w / 2, h / 2);
++        cr.scale (escala, escala);
++
++        // céu: recortado no círculo e girado em volta do centro
++        cr.save ();
++        cr.arc (0, 0, RAIO_CEU * lado, 0, 2 * Math.PI);
++        cr.clip ();
++        cr.rotate (angulo);
++        cr.set_source_surface (ceu, -ceu.get_width () / 2.0, -ceu.get_height () / 2.0);
++        cr.get_source ().set_filter (Cairo.Filter.BILINEAR);
++        cr.paint ();
++        cr.restore ();
++
++        // ilha e anel, parados por cima
++        cr.set_source_surface (frente, -lado / 2, -lado / 2);
++        cr.get_source ().set_filter (Cairo.Filter.GOOD);
++        cr.paint ();
++        cr.restore ();
++        return false;
++    }
++}
 diff --git a/src/Views/User.vala b/src/Views/User.vala
 index df413a6..b079f1f 100644
 --- a/src/Views/User.vala

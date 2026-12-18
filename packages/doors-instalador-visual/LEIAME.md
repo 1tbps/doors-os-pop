@@ -10,12 +10,17 @@ junto com o instalador.
 - `raiz/usr/share/doors/instalador/*.png`: um desenho por passo, com o nome da classe CSS que o
   instalador usa (language, keyboard, disks, encrypt, progress, success, try-install, issue,
   error, create-account; o de "progress" é animado, veja abaixo).
-- `raiz/usr/share/doors/instalador/instalando/progress-NN.jpg`: os quadros do passo "Instalando",
-  a ilha flutuante (papel de parede padrão) parada e o céu girando atrás (uma volta por minuto,
-  `@keyframes doors-ceu` no gtk.css). Feitos pelo `arte/ceu-girando.py` a partir do
-  `arte/fontes/papeis/ilhaflutuante.jpg` do doors-componentes e do recorte da ilha
-  (`arte/ilha-mascara.png`, feito com o rembg, modelo birefnet-general-lite: `arte/recortar-ilha.py`):
-  `python3 arte/ceu-girando.py ilhaflutuante.jpg arte/ilha-mascara.png <saída> 24 600 0.62`.
+- `raiz/usr/share/doors/instalador/instalando/`: o passo "Instalando", a ilha flutuante (papel de
+  parede padrão) parada e o céu girando atrás, uma volta por minuto. Quem gira é o instalador do
+  Doors (classe `DoorsCeu` no `packages/pop-installer/doors.patch`), a cada quadro da tela:
+  `ceu.jpg` é o céu (recortado num círculo e girado) e `frente.png` a ilha e o anel, por cima.
+  `progress.jpg` é um quadro parado, que o gtk.css só mostra se o instalador não achar os dois.
+  Até 18/12/2026 eram 24 quadros prontos trocados pelo CSS (`@keyframes`): o GTK 3 funde um no outro,
+  e o céu aparecia duplicado, andando aos saltos de 15°.
+  Feitos pelo `arte/ceu-girando.py` a partir do `arte/fontes/papeis/ilhaflutuante.jpg` do
+  doors-componentes e do recorte da ilha (`arte/ilha-mascara.png`, feito com o rembg, modelo
+  birefnet-general-lite: `arte/recortar-ilha.py`):
+  `python3 arte/ceu-girando.py ilhaflutuante.jpg arte/ilha-mascara.png <saída> 600 0.62`.
 - `raiz/usr/share/pixmaps/faces/pop-robot.png`: a foto padrão da conta (caminho fixo no código
   do instalador), trocada pelo rosto do Doors por desvio do dpkg (preinst/postrm).
 
