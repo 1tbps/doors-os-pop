@@ -244,9 +244,9 @@ cp "$EA/usr/lib/shim/mmx64.efi" "$IMG/EFI/boot/mmx64.efi"
 cp "$EA/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed" "$IMG/EFI/boot/grubx64.efi"
 echo "$ROTULO \"${DOORS_CODENAME}\" - amd64 ($(date +%Y%m%d))" > "$IMG/.disk/info"
 cp "$EA/usr/share/grub/unicode.pf2" "$IMG/boot/grub/"
-# sessão ao vivo pelo dracut, como no Pop 26.04 (o pop-installer-dracut cria o usuário "doors" com
+# sessão ao vivo pelo dracut, como no Pop 26.04 (o pop-installer-dracut cria o usuário "doorsos", senha "DoorsOS", com
 # login automático e abre o instalador)
-AO_VIVO="root=live:CDLABEL=$CDLABEL rd.live.image rd.live.dir=casper rd.live.squashimg=filesystem.squashfs rd.live.overlay username=doors"
+AO_VIVO="root=live:CDLABEL=$CDLABEL rd.live.image rd.live.dir=casper rd.live.squashimg=filesystem.squashfs rd.live.overlay username=doorsos"
 cat > "$IMG/boot/grub/grub.cfg" <<G
 set timeout=5
 set default=0
