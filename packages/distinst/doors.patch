@@ -49,7 +49,7 @@ index 6def488..05c9635 100644
                              loader.as_ref(),
                          ][..];
 diff --git a/src/installer/steps/configure/chroot_conf.rs b/src/installer/steps/configure/chroot_conf.rs
-index 1e6c87a..32dda75 100644
+index 1e6c87a..db3a009 100644
 --- a/src/installer/steps/configure/chroot_conf.rs
 +++ b/src/installer/steps/configure/chroot_conf.rs
 @@ -108,7 +108,9 @@ impl<'a> ChrootConfigurator<'a> {
@@ -74,8 +74,40 @@ index 1e6c87a..32dda75 100644
              let sources_path = "/etc/apt/sources.list.d/cdrom.sources";
              if Path::new(sources_path).exists() {
                  info!("removing apt-cdrom source in {}", sources_path);
+@@ -357,6 +361,13 @@ impl<'a> ChrootConfigurator<'a> {
+             })?;
+         }
+ 
++        // Doors OS: com mais de um teclado (teclados_doors), Alt+Shift alterna entre eles
++        if config.keyboard_layout.contains(',') {
++            writeln!(&mut file, "XKBOPTIONS=grp:alt_shift_toggle").with_context(|err| {
++                format!("failed to write keyboard layout to /etc/default/keyboard: {}", err)
++            })?;
++        }
++
+         self.chroot
+             .command(
+                 "/usr/bin/env",
+@@ -637,13 +648,15 @@ fn set_cosmic_xkb_config(config: &Config, path: PathBuf) -> io::Result<()> {
+     model: "{}",
+     layout: "{}",
+     variant: "{}",
+-    options: Some("lv3:ralt_switch,compose:rctrl"),
++    options: Some("{}lv3:ralt_switch,compose:rctrl"),
+     repeat_delay: 600,
+     repeat_rate: 25,
+ )"#,
+         config.keyboard_model.as_ref().map(String::as_str).unwrap_or_default(),
+         config.keyboard_layout,
+-        config.keyboard_variant.as_ref().map(String::as_str).unwrap_or_default()
++        config.keyboard_variant.as_ref().map(String::as_str).unwrap_or_default(),
++        // Doors OS: com mais de um teclado (teclados_doors), Alt+Shift alterna entre eles
++        if config.keyboard_layout.contains(',') { "grp:alt_shift_toggle," } else { "" }
+     )
+     .with_context(|err| {
+         format!("failed to write keyboard layout to {}: {}", path.display(), err)
 diff --git a/src/installer/steps/configure/mod.rs b/src/installer/steps/configure/mod.rs
-index a5a5b65..5580924 100644
+index a5a5b65..c63c6a2 100644
 --- a/src/installer/steps/configure/mod.rs
 +++ b/src/installer/steps/configure/mod.rs
 @@ -253,7 +253,7 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
@@ -87,7 +119,7 @@ index a5a5b65..5580924 100644
                      remove.push("kernelstub");
                  }
              }
-@@ -267,8 +267,14 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
+@@ -267,8 +267,19 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
  
          chroot.initramfs_disable()?;
  
@@ -99,12 +131,17 @@ index a5a5b65..5580924 100644
 +        } else {
 +            config.hostname.as_str()
 +        };
++        // Doors OS: os dois teclados de fábrica do Doors (ABNT2 e EUA internacional, Alt+Shift
++        // alterna), com o escolhido no instalador em primeiro. O instalador do Pop manda um só, e o
++        // distinst gravava só ele, por cima do /etc/default/keyboard da ISO.
++        let config_doors = if iso_os_release.name == "Doors OS" { teclados_doors(config) } else { None };
++        let config: &Config = config_doors.as_ref().unwrap_or(config);
 +        let hostname = chroot.hostname(hostname_doors);
 +        let hosts = chroot.hosts(hostname_doors);
          let machine_id = chroot.generate_machine_id();
          let netresolv = chroot.netresolve();
          let locale = chroot.generate_locale(&config.lang);
-@@ -311,12 +317,19 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
+@@ -311,12 +322,19 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
          callback(70);
  
          let apt_remove = chroot.apt_remove(&remove);
@@ -130,3 +167,34 @@ index a5a5b65..5580924 100644
  
          map_errors! {
              apt_remove => "error removing packages";
+@@ -372,6 +390,30 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
+     Ok(())
+ }
+ 
++/// Doors OS: com o ABNT2 ou o EUA escolhido no instalador, grava os dois teclados do Doors, o
++/// escolhido em primeiro (br → "br,us" ",intl"; us intl → "us,br" "intl,"). Outros ficam como o
++/// instalador mandou.
++fn teclados_doors(config: &Config) -> Option<Config> {
++    let variante = config.keyboard_variant.clone().unwrap_or_default();
++    let (layout, variant) = match config.keyboard_layout.as_str() {
++        "br" => ("br,us".to_owned(), format!("{},intl", variante)),
++        "us" => ("us,br".to_owned(), format!("{},", variante)),
++        _ => return None,
++    };
++    info!("Doors OS: teclados {} ({})", layout, variant);
++    Some(Config {
++        hostname:         config.hostname.clone(),
++        keyboard_layout:  layout,
++        keyboard_model:   config.keyboard_model.clone(),
++        keyboard_variant: Some(variant),
++        old_root:         config.old_root.clone(),
++        lang:             config.lang.clone(),
++        remove:           config.remove.clone(),
++        squashfs:         config.squashfs.clone(),
++        flags:            config.flags,
++    })
++}
++
+ fn update_recovery_config(
+     recovery_conf: &mut RecoveryEnv,
+     mount: &Path,
