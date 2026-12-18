@@ -19,6 +19,11 @@ O que o `doors.patch` muda, só quando o sistema é o Doors OS:
 - **Partição de recuperação**: a do Pop não é criada (ela copia o repositório de pacotes da ISO,
   que a do Doors não tem).
 - **Nome do computador**: o instalador do Pop manda sempre `pop-os`; no Doors vira `doors`.
+- **Teclados**: o instalador do Pop manda um teclado só, e o distinst gravava só ele (no
+  `/etc/default/keyboard` e no `xkb_config` do COSMIC, do sistema e do usuário), apagando os dois
+  de fábrica do Doors. Com ABNT2 ou EUA escolhido, ficam os dois (ABNT2 e EUA internacional), o
+  escolhido em primeiro, e Alt+Shift alterna (`grp:alt_shift_toggle`). A tela de login abre no
+  primeiro. Outros teclados ficam como escolhidos. Desde 18/12/2026 (doors5).
 
 Versão: a do Pop + `+doors<N>` (ex.: `0.3.2~1795462566~26.04~19fa0d4+doors1`), maior que a do Pop,
 então o apt sempre escolhe a do Doors. Fonte e commit: `fonte.env`.
