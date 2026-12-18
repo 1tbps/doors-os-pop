@@ -7,6 +7,9 @@ O instalador do Pop!_OS (github.com/pop-os/installer) com duas mudanças do Door
   Depois da tela de idioma, o instalador usa a tradução do idioma com o país (`LANGUAGE=pt_BR:pt`);
   o do Pop usava só o idioma (`LANGUAGE=pt`), que carrega a tradução de Portugal, incompleta, e
   deixava telas como a de tipo de instalação em inglês mesmo com o `pt_BR.po` completo.
+  Senhas: as mesmas regras do Calamares do Doors Ubuntu e Debian, só como aviso (mínimo de 8,
+  `maxrepeat=3`, `maxsequence=3`, `badwords=doors`) e sem a conferência no dicionário (`dictcheck=0`):
+  o dicionário não vem no sistema, e toda senha mostrava "erro ao ler o dicionário".
 - `pt_BR.po`: tradução completa para o português do Brasil, no lugar da do Pop (que deixava
   metade das telas em inglês, como "Clean Install" e "Next"). Onde o Pop escreve "Pop!_OS", a
   tradução diz "Doors OS".
