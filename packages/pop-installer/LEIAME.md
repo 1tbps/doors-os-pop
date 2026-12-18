@@ -12,6 +12,9 @@ O instalador do Pop!_OS (github.com/pop-os/installer) com duas mudanças do Door
   o dicionário não vem no sistema, e toda senha mostrava "erro ao ler o dicionário".
   Passo "Instalando": a classe `DoorsCeu` desenha o céu girando de verdade atrás da ilha (imagens
   do `doors-instalador-visual`); sem as imagens, fica o desenho do CSS.
+- `doors.patch` também muda a senha temporária da sessão ao vivo (módulo do dracut
+  `debian/90pop-installer/pop-installer.sh`, do pacote pop-installer-dracut): "doorsos" e o nome "Doors OS" no lugar de
+  "pop-os". O nome do usuário vem do boot (`username=doorsos`, em scripts/build.sh).
 - `pt_BR.po`: tradução completa para o português do Brasil, no lugar da do Pop (que deixava
   metade das telas em inglês, como "Clean Install" e "Next"). Onde o Pop escreve "Pop!_OS", a
   tradução diz "Doors OS".

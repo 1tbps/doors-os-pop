@@ -1,3 +1,21 @@
+diff --git a/debian/90pop-installer/pop-installer.sh b/debian/90pop-installer/pop-installer.sh
+index fd0cb44..6895220 100755
+--- a/debian/90pop-installer/pop-installer.sh
++++ b/debian/90pop-installer/pop-installer.sh
+@@ -4,9 +4,11 @@ USERNAME=$(getarg username)
+ APP=io.elementary.installer
+ 
+ # Create live user account
+-chroot ${NEWROOT} useradd -m -c ${USERNAME} -G adm,sudo,video -s /bin/bash ${USERNAME}
++# Doors OS: nome exibido "Doors OS" (o do Pop é o próprio usuário)
++chroot ${NEWROOT} useradd -m -c "Doors OS" -G adm,sudo,video -s /bin/bash ${USERNAME}
+ chroot ${NEWROOT} passwd -d ${USERNAME} >/dev/null 2>&1
+-chroot ${NEWROOT} sh -c "echo $USERNAME:pop-os | chpasswd -c SHA512"
++# Doors OS: senha temporária da sessão ao vivo "doorsos", no lugar de "pop-os"
++chroot ${NEWROOT} sh -c "echo $USERNAME:doorsos | chpasswd -c SHA512"
+ 
+ # Install autostart desktop file
+ AUTOSTART_DIR="/home/$USERNAME/.config/autostart"
 diff --git a/meson_options.txt b/meson_options.txt
 index fefae3b..bf6b61f 100644
 --- a/meson_options.txt
