@@ -22,3 +22,17 @@ index 9e3d5dc..96ed98b 100644
          uint8[]? main = Distinst.locale_get_main_country (lang_prefix);
          if (main != null) {
              return Utils.string_from_utf8 (main);
+diff --git a/src/Views/LanguageView.vala b/src/Views/LanguageView.vala
+index feebeba..297cd32 100644
+--- a/src/Views/LanguageView.vala
++++ b/src/Views/LanguageView.vala
+@@ -152,6 +152,9 @@ public class Installer.LanguageView : AbstractInstallerView {
+                 if (crow != null) {
+                     string country = ((CountryRow) crow).country_entry.code;
+                     configuration.country = country;
++                    // Doors OS: a tradução do país escolhido (pt_BR) vem antes da do idioma sozinho
++                    // (pt, a de Portugal, incompleta), em vez de LANGUAGE=pt
++                    Environment.set_variable ("LANGUAGE", "%s_%s:%s".printf (lang, country, lang), true);
+                 } else if (lang_entry.countries.length == 0) {
+                     configuration.country = null;
+                 } else {
