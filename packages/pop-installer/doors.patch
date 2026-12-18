@@ -22,3 +22,51 @@ index 9e3d5dc..96ed98b 100644
          uint8[]? main = Distinst.locale_get_main_country (lang_prefix);
          if (main != null) {
              return Utils.string_from_utf8 (main);
+diff --git a/src/Views/EncryptView.vala b/src/Views/EncryptView.vala
+index 10d3e4c..3acb27f 100644
+--- a/src/Views/EncryptView.vala
++++ b/src/Views/EncryptView.vala
+@@ -239,6 +239,12 @@ public class EncryptView : AbstractInstallerView {
+             confirm_entry.sensitive = true;
+ 
+             var pwquality = new PasswordQuality.Settings ();
++            // Doors OS: as mesmas regras do Calamares do Doors Ubuntu e Debian, só como aviso; sem a
++            // conferência no dicionário (o cracklib-runtime não vem no sistema e só tem inglês: sem ele,
++            // toda senha mostrava "erro ao ler o dicionário")
++            foreach (unowned string opcao in new string[] { "dictcheck=0", "minlen=8", "maxrepeat=3", "maxsequence=3", "badwords=doors" }) {
++                pwquality.set_option (opcao);
++            }
+             void* error;
+             var quality = pwquality.check (pw_entry.text, null, null, out error);
+ 
+diff --git a/src/Views/LanguageView.vala b/src/Views/LanguageView.vala
+index feebeba..297cd32 100644
+--- a/src/Views/LanguageView.vala
++++ b/src/Views/LanguageView.vala
+@@ -152,6 +152,9 @@ public class Installer.LanguageView : AbstractInstallerView {
+                 if (crow != null) {
+                     string country = ((CountryRow) crow).country_entry.code;
+                     configuration.country = country;
++                    // Doors OS: a tradução do país escolhido (pt_BR) vem antes da do idioma sozinho
++                    // (pt, a de Portugal, incompleta), em vez de LANGUAGE=pt
++                    Environment.set_variable ("LANGUAGE", "%s_%s:%s".printf (lang, country, lang), true);
+                 } else if (lang_entry.countries.length == 0) {
+                     configuration.country = null;
+                 } else {
+diff --git a/src/Views/User.vala b/src/Views/User.vala
+index df413a6..b079f1f 100644
+--- a/src/Views/User.vala
++++ b/src/Views/User.vala
+@@ -150,6 +150,12 @@ public class UserView : AbstractInstallerView {
+             confirm_entry.sensitive = true;
+ 
+             var pwquality = new PasswordQuality.Settings ();
++            // Doors OS: as mesmas regras do Calamares do Doors Ubuntu e Debian, só como aviso; sem a
++            // conferência no dicionário (o cracklib-runtime não vem no sistema e só tem inglês: sem ele,
++            // toda senha mostrava "erro ao ler o dicionário")
++            foreach (unowned string opcao in new string[] { "dictcheck=0", "minlen=8", "maxrepeat=3", "maxsequence=3", "badwords=doors" }) {
++                pwquality.set_option (opcao);
++            }
+             void* error;
+             var quality = pwquality.check (pw_entry.text, null, null, out error);
+ 
