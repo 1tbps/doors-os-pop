@@ -10,6 +10,8 @@ O instalador do Pop!_OS (github.com/pop-os/installer) com duas mudanças do Door
   Senhas: as mesmas regras do Calamares do Doors Ubuntu e Debian, só como aviso (mínimo de 8,
   `maxrepeat=3`, `maxsequence=3`, `badwords=doors`) e sem a conferência no dicionário (`dictcheck=0`):
   o dicionário não vem no sistema, e toda senha mostrava "erro ao ler o dicionário".
+  Passo "Instalando": a classe `DoorsCeu` desenha o céu girando de verdade atrás da ilha (imagens
+  do `doors-instalador-visual`); sem as imagens, fica o desenho do CSS.
 - `pt_BR.po`: tradução completa para o português do Brasil, no lugar da do Pop (que deixava
   metade das telas em inglês, como "Clean Install" e "Next"). Onde o Pop escreve "Pop!_OS", a
   tradução diz "Doors OS".
