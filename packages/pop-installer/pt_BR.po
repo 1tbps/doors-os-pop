@@ -629,6 +629,14 @@ msgstr "Nome de usuário"
 msgid "This will be used to name your home folder."
 msgstr "Será usado como nome da sua pasta pessoal."
 
+#: src/Views/EncryptView.vala:83
+msgid "Encryption password is the same as user account password."
+msgstr "A senha da criptografia é a mesma da conta de usuário."
+
+#: src/Widgets/DecryptMenu.vala:161
+msgid "Decryption Error"
+msgstr "Erro ao descriptografar"
+
 #~ msgid "Operating System"
 #~ msgstr "Sistema operacional"
 

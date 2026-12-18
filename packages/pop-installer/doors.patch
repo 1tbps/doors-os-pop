@@ -23,9 +23,18 @@ index 9e3d5dc..96ed98b 100644
          if (main != null) {
              return Utils.string_from_utf8 (main);
 diff --git a/src/Views/EncryptView.vala b/src/Views/EncryptView.vala
-index 10d3e4c..3acb27f 100644
+index 10d3e4c..2ccffa6 100644
 --- a/src/Views/EncryptView.vala
 +++ b/src/Views/EncryptView.vala
+@@ -80,7 +80,7 @@ public class EncryptView : AbstractInstallerView {
+             xalign = 0
+         };
+ 
+-        reuse_password = new Gtk.CheckButton.with_label("Encryption password is the same as user account password.") {
++        reuse_password = new Gtk.CheckButton.with_label(_("Encryption password is the same as user account password.")) {
+             margin_top = 36
+         };
+ 
 @@ -239,6 +239,12 @@ public class EncryptView : AbstractInstallerView {
              confirm_entry.sensitive = true;
  
@@ -54,7 +63,7 @@ index feebeba..297cd32 100644
                      configuration.country = null;
                  } else {
 diff --git a/src/Views/ProgressView.vala b/src/Views/ProgressView.vala
-index 6e18d12..7d3beb0 100644
+index 6e18d12..8ddd01b 100644
 --- a/src/Views/ProgressView.vala
 +++ b/src/Views/ProgressView.vala
 @@ -35,7 +35,11 @@ public class ProgressView : AbstractInstallerView {
@@ -70,7 +79,7 @@ index 6e18d12..7d3beb0 100644
          artwork.get_style_context ().add_class ("progress");
          artwork.get_style_context ().add_class ("artwork");
          artwork.vexpand = true;
-@@ -346,3 +350,76 @@ public class ProgressView : AbstractInstallerView {
+@@ -346,3 +350,77 @@ public class ProgressView : AbstractInstallerView {
          };
      }
  }
@@ -80,7 +89,7 @@ index 6e18d12..7d3beb0 100644
 + * CSS, que o GTK 3 funde um no outro: o céu ficava duplicado e andava aos saltos. */
 +public class DoorsCeu : Gtk.DrawingArea {
 +    private const string PASTA = "/usr/share/doors/instalador/instalando/";
-+    private const double SEGUNDOS_POR_VOLTA = 60.0;
++    private const int SEGUNDOS_POR_VOLTA = 60;
 +    private const double RAIO_CEU = 0.456;      // raio do céu, em fração do lado da frente.png
 +
 +    private Cairo.ImageSurface ceu;
@@ -102,8 +111,9 @@ index 6e18d12..7d3beb0 100644
 +        this.ceu = superficie (ceu);
 +        this.frente = superficie (frente);
 +        add_tick_callback ((widget, relogio) => {
-+            var segundos = relogio.get_frame_time () / 1000000.0;
-+            angulo = 2 * Math.PI * ((segundos % SEGUNDOS_POR_VOLTA) / SEGUNDOS_POR_VOLTA);
++            // em microssegundos inteiros: o "%" com double vira fmod(), da libm, que o instalador não liga
++            int64 volta = (int64) SEGUNDOS_POR_VOLTA * 1000000;
++            angulo = 2 * Math.PI * (double) (relogio.get_frame_time () % volta) / (double) volta;
 +            queue_draw ();
 +            return Source.CONTINUE;
 +        });
@@ -164,3 +174,16 @@ index df413a6..b079f1f 100644
              void* error;
              var quality = pwquality.check (pw_entry.text, null, null, out error);
  
+diff --git a/src/Widgets/DecryptMenu.vala b/src/Widgets/DecryptMenu.vala
+index 292a837..53ece1c 100644
+--- a/src/Widgets/DecryptMenu.vala
++++ b/src/Widgets/DecryptMenu.vala
+@@ -158,7 +158,7 @@ public class Installer.DecryptMenu: Gtk.Popover {
+         image.valign = Gtk.Align.START;
+         image.width_request = 60;
+ 
+-        var primary_label = new Gtk.Label ("Decryption Error");
++        var primary_label = new Gtk.Label (_("Decryption Error"));
+         primary_label.halign = Gtk.Align.START;
+         primary_label.valign = Gtk.Align.END;
+         primary_label.get_style_context ().add_class (Granite.STYLE_CLASS_PRIMARY_LABEL);
