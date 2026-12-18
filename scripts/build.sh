@@ -184,6 +184,14 @@ case "$VER_INSTALADOR" in
   *+doors*) echo "instalador do Doors: $VER_INSTALADOR" ;;
   *) echo "AVISO: o instalador ($VER_INSTALADOR) é o do Pop, não o do Doors (publique: Actions > Publicar instalador)" >&2 ;;
 esac
+# tela de login do Doors (packages/cosmic-greeter: fundo de reserva do Doors e "Senha:"); sem ela a
+# ISO sai com a do Pop (fundo do Pop no primeiro boot, "Password:"), com aviso
+VER_GREETER=$(no_chroot dpkg-query -W --showformat='${Version}' cosmic-greeter 2>/dev/null || true)
+case "$VER_GREETER" in
+  *+doors*) echo "cosmic-greeter do Doors: $VER_GREETER" ;;
+  "") ;;   # edição sem o COSMIC
+  *) echo "AVISO: o cosmic-greeter ($VER_GREETER) é o do Pop, não o do Doors (publique: Actions > Publicar cosmic-greeter)" >&2 ;;
+esac
 no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/ao-vivo.lista"
 comm -13 "$W/sistema.lista" "$W/ao-vivo.lista" > "$W/manifest-remove"
 
