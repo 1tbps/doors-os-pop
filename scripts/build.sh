@@ -148,22 +148,19 @@ rm -rf "$CH/tmp/doors-debs" "$CH/tmp/doors-extra"
 # instalador remove o que estiver no filesystem.manifest-remove. O distinst é o do Doors
 # (APT do Doors, versão +doors: systemd-boot como no Pop; ver packages/distinst).
 no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/sistema.lista"
-# shim-signed e grub-efi-amd64-signed: só o boot do pendrive (etapa 8); o sistema instalado usa o
-# systemd-boot.
 # x11-xserver-utils: o io.elementary.installer.wrapper chama o xhost para o instalador (root, pelo
 # pkexec) abrir a janela; sem ele, "cannot open display" e o atalho não abre nada
-# bootctl de mentira durante esta etapa: o shim-signed dispara o gatilho do systemd-boot, que roda
-# "esp=$(bootctl --print-esp-path)" com set -e; no chroot não há partição EFI, o bootctl sai com
-# erro e a montagem para ("old systemd-boot package postinst ... exit status 1"). O de mentira
-# não acha partição nenhuma e sai sem erro; o de verdade volta logo depois.
-no_chroot dpkg-divert --quiet --local --rename --add /usr/bin/bootctl
-printf '#!/bin/sh\n# bootctl de mentira da montagem da ISO (scripts/build.sh)\nexit 0\n' > "$CH/usr/bin/bootctl"
-chmod 755 "$CH/usr/bin/bootctl"
 no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
-  distinst pop-installer pop-installer-dracut gparted expect dmsetup x11-xserver-utils \
-  shim-signed grub-efi-amd64-signed
-rm -f "$CH/usr/bin/bootctl"
-no_chroot dpkg-divert --quiet --local --rename --remove /usr/bin/bootctl
+  distinst pop-installer pop-installer-dracut gparted expect dmsetup x11-xserver-utils
+# shim-signed, grub-efi-amd64-signed e grub2-common: só os arquivos .efi e a fonte do GRUB do boot
+# do pendrive (etapa 8); o sistema instalado usa o systemd-boot. Baixados e desempacotados fora do
+# sistema, sem instalar: instalados, entravam no manifest-remove, e o shim-signed é pacote protegido
+# no Ubuntu; o apt-get purge do instalador recusa removê-lo ("pacotes essenciais ... sem
+# --allow-remove-essential") e a instalação parava no fim com "error removing packages" (dev5).
+rm -rf "$CH/tmp/doors-efi" "$W/efi-assinados"; mkdir -p "$CH/tmp/doors-efi" "$W/efi-assinados"
+no_chroot sh -c 'cd /tmp/doors-efi && apt-get download shim-signed grub-efi-amd64-signed grub2-common'
+for deb in "$CH"/tmp/doors-efi/*.deb; do dpkg-deb -x "$deb" "$W/efi-assinados"; done
+rm -rf "$CH/tmp/doors-efi"
 # Cores e desenhos do Doors no instalador (packages/doors-instalador-visual): montado aqui, como o
 # doors-release, e só no pendrive (entra no manifest-remove junto com o instalador)
 deb=$("$R/scripts/empacotar-raiz.sh" doors-instalador-visual "$CH/tmp/doors-debs" "$DOORS_VERSION")
@@ -231,13 +228,14 @@ du -sx --block-size=1 "$CH" | cut -f1 > "$IMG/casper/filesystem.size"
 mksquashfs "$CH" "$IMG/casper/filesystem.squashfs" -comp zstd -Xcompression-level 19 -noappend -wildcards -e 'proc/*' 'sys/*' 'dev/*' 'run/*' 'tmp/*'
 
 etapa "8. Boot UEFI do pendrive (shim e GRUB assinados pela Microsoft/Canonical; abre com ou sem Secure Boot)"
-shim=$CH/usr/lib/shim/shimx64.efi.dualsigned; [ -e "$shim" ] || shim=$CH/usr/lib/shim/shimx64.efi.signed.latest
+EA=$W/efi-assinados   # desempacotados na etapa 3, sem instalar
+shim=$EA/usr/lib/shim/shimx64.efi.dualsigned; [ -e "$shim" ] || shim=$EA/usr/lib/shim/shimx64.efi.signed.latest
 cp "$shim" "$IMG/EFI/boot/bootx64.efi"
-cp "$CH/usr/lib/shim/mmx64.efi" "$IMG/EFI/boot/mmx64.efi"
+cp "$EA/usr/lib/shim/mmx64.efi" "$IMG/EFI/boot/mmx64.efi"
 # gcdx64 = GRUB assinado do Ubuntu para CD/pendrive: acha o disco pelo /.disk/info e lê /boot/grub/grub.cfg
-cp "$CH/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed" "$IMG/EFI/boot/grubx64.efi"
+cp "$EA/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed" "$IMG/EFI/boot/grubx64.efi"
 echo "$ROTULO \"${DOORS_CODENAME}\" - amd64 ($(date +%Y%m%d))" > "$IMG/.disk/info"
-cp -r "$CH/usr/share/grub/unicode.pf2" "$IMG/boot/grub/" 2>/dev/null || true
+cp "$EA/usr/share/grub/unicode.pf2" "$IMG/boot/grub/"
 # sessão ao vivo pelo dracut, como no Pop 26.04 (o pop-installer-dracut cria o usuário "doors" com
 # login automático e abre o instalador)
 AO_VIVO="root=live:CDLABEL=$CDLABEL rd.live.image rd.live.dir=casper rd.live.squashimg=filesystem.squashfs rd.live.overlay username=doors"
