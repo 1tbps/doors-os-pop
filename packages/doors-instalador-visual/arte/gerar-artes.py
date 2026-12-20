@@ -13,6 +13,7 @@ def b64(nome):
 PORTA = b64("porta.svg")
 FACE = b64("face.svg")
 HD = b64("hd.svg")
+ETIQUETA = "data:image/png;base64," + base64.b64encode(open(os.path.join(AQUI, "etiqueta-hd.png"), "rb").read()).decode()
 
 def moldura(miolo, anel="#47a1e6"):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000" viewBox="0 0 1000 1000">
@@ -82,14 +83,9 @@ OURO = '<defs><linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1"><stop offset
 def disco():
     """O ícone de disco local do sistema (drive-harddisk do tema elementary-xfce, que o tema Doors
     herda; arte/hd.svg, GPL-3.0, github.com/shimmerproject/elementary-xfce)."""
-    # etiqueta do Doors colada no canto de cima à esquerda do tampo, na perspectiva do HD
-    etiqueta = f'''<g transform="translate(372,352) skewX(-16) scale(1,0.82)">
- <rect x="-4" y="4" width="164" height="62" rx="12" fill="#06101c" opacity="0.25"/>
- <rect x="-8" y="-2" width="164" height="62" rx="12" fill="#10223d" stroke="#06101c" stroke-width="3"/>
- <image href="{PORTA}" x="-2" y="3" width="52" height="52"/>
- <text x="52" y="41" font-family="Inter, DejaVu Sans, sans-serif" font-size="27" font-weight="700" fill="#f0f4f8">Doors</text>
-</g>'''
-    return f'<image href="{HD}" x="190" y="200" width="620" height="620"/>' + etiqueta
+    # etiqueta do Doors no canto do tampo, já na perspectiva do HD (feita pelo arte/etiqueta-hd.py)
+    return (f'<image href="{HD}" x="190" y="200" width="620" height="620"/>'
+            f'<image href="{ETIQUETA}" x="0" y="0" width="1000" height="1000"/>')
 
 def anel_progresso(p=0.68):
     import math
