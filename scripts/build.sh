@@ -152,13 +152,13 @@ no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/sistema.lista"
 # pkexec) abrir a janela; sem ele, "cannot open display" e o atalho não abre nada
 no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
   distinst pop-installer pop-installer-dracut gparted expect dmsetup x11-xserver-utils
-# shim-signed, grub-efi-amd64-signed e grub2-common: só os arquivos .efi e a fonte do GRUB do boot
-# do pendrive (etapa 8); o sistema instalado usa o systemd-boot. Baixados e desempacotados fora do
+# shim-signed, grub-efi-amd64-signed, grub2-common e doors-grub-tema: só os arquivos .efi, a fonte e o
+# tema do GRUB do boot do pendrive (etapa 8); o sistema instalado usa o systemd-boot. Baixados e desempacotados fora do
 # sistema, sem instalar: instalados, entravam no manifest-remove, e o shim-signed é pacote protegido
 # no Ubuntu; o apt-get purge do instalador recusa removê-lo ("pacotes essenciais ... sem
 # --allow-remove-essential") e a instalação parava no fim com "error removing packages" (dev5).
 rm -rf "$CH/tmp/doors-efi" "$W/efi-assinados"; mkdir -p "$CH/tmp/doors-efi" "$W/efi-assinados"
-no_chroot sh -c 'cd /tmp/doors-efi && apt-get download shim-signed grub-efi-amd64-signed grub2-common'
+no_chroot sh -c 'cd /tmp/doors-efi && apt-get download shim-signed grub-efi-amd64-signed grub2-common doors-grub-tema'
 for deb in "$CH"/tmp/doors-efi/*.deb; do dpkg-deb -x "$deb" "$W/efi-assinados"; done
 rm -rf "$CH/tmp/doors-efi"
 # Cores e desenhos do Doors no instalador (packages/doors-instalador-visual): montado aqui, como o
@@ -247,23 +247,36 @@ cp "$EA/usr/share/grub/unicode.pf2" "$IMG/boot/grub/"
 # sessão ao vivo pelo dracut, como no Pop 26.04 (o pop-installer-dracut cria o usuário "doorsos", senha "doorsos", nome "Doors OS", com
 # login automático e abre o instalador)
 AO_VIVO="root=live:CDLABEL=$CDLABEL rd.live.image rd.live.dir=casper rd.live.squashimg=filesystem.squashfs rd.live.overlay username=doorsos"
+# menu do pendrive com o tema do Doors (doors-grub-tema), o mesmo do menu do sistema instalado; o
+# GRUB assinado já traz o gfxterm, o gfxmenu e os leitores de PNG e JPEG embutidos
+mkdir -p "$IMG/boot/grub/themes"
+cp -r "$EA/usr/share/grub/themes/doors" "$IMG/boot/grub/themes/"
 cat > "$IMG/boot/grub/grub.cfg" <<G
 set timeout=5
 set default=0
 loadfont unicode
 set menu_color_normal=white/black
 set menu_color_highlight=black/light-gray
+if [ -e /boot/grub/themes/doors/theme.txt ]; then
+  for f in /boot/grub/themes/doors/*.pf2; do loadfont \$f; done
+  insmod gfxterm
+  insmod jpeg
+  insmod png
+  set gfxmode=1920x1080,auto
+  terminal_output gfxterm
+  set theme=/boot/grub/themes/doors/theme.txt
+fi
 
-menuentry "Experimentar ou instalar o $NOME_BONITO" {
+menuentry "Experimentar ou instalar o $NOME_BONITO" --class doors {
   set gfxpayload=keep
   linux  /casper/vmlinuz $AO_VIVO quiet splash ---
   initrd /casper/initrd
 }
-menuentry "Doors OS (modo de segurança gráfico)" {
+menuentry "Doors OS (modo de segurança gráfico)" --class doors {
   linux  /casper/vmlinuz $AO_VIVO nomodeset ---
   initrd /casper/initrd
 }
-menuentry "Configurações do firmware (UEFI)" {
+menuentry "Configurações do firmware (UEFI)" --class efi {
   fwsetup
 }
 G
