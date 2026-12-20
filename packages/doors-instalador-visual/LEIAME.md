@@ -32,6 +32,6 @@ node packages/doors-instalador-visual/arte/renderizar.js /tmp/artes-svg /tmp/art
 ```
 
 Depois reduza para 600x600 e copie para `raiz/usr/share/doors/instalador/`. `arte/hd.svg` (o desenho do passo de disco) é o ícone `drive-harddisk` de 128 px do tema
-elementary-xfce (GPL-3.0, github.com/shimmerproject/elementary-xfce), o mesmo do "Disco local".
+elementary-xfce (GPL-3.0, github.com/shimmerproject/elementary-xfce), o mesmo do "Disco local", com uma etiqueta do Doors no canto.
 `porta.svg` e
 `face.svg` são cópias de `arte/logos/logo.svg` e `arte/fontes/face.svg` do doors-componentes.
