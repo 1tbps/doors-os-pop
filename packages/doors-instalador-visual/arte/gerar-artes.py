@@ -12,6 +12,7 @@ def b64(nome):
 
 PORTA = b64("porta.svg")
 FACE = b64("face.svg")
+HD = "data:image/png;base64," + base64.b64encode(open(os.path.join(AQUI, "hd-doors.png"), "rb").read()).decode()
 
 def moldura(miolo, anel="#47a1e6"):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000" viewBox="0 0 1000 1000">
@@ -79,15 +80,8 @@ def cadeado(x=500, y=640, s=1.0):
 OURO = '<defs><linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6cf6a"/><stop offset="1" stop-color="#c98f22"/></linearGradient></defs>'
 
 def disco():
-    return f'''<g transform="translate(500,560)">
- <rect x="-270" y="-170" width="540" height="340" rx="34" fill="#c9d3df" stroke="#06101c" stroke-width="10"/>
- <rect x="-250" y="-150" width="500" height="300" rx="24" fill="#e6eef7"/>
- <circle cx="-60" cy="0" r="125" fill="#9fb0c3" stroke="#5b6470" stroke-width="6"/>
- <circle cx="-60" cy="0" r="30" fill="#5b6470"/>
- <path d="M-60 0 L130 -110" stroke="#2f86cf" stroke-width="18" stroke-linecap="round"/>
- <circle cx="140" cy="-115" r="22" fill="#2f86cf"/>
- <image href="{PORTA}" x="120" y="10" width="140" height="140"/>
-</g>'''
+    """HD com a porta do Doors colada (arte/hd-doors.png, já sem fundo e sem sombra)."""
+    return f'<image href="{HD}" x="140" y="200" width="720" height="621"/>'
 
 def anel_progresso(p=0.68):
     import math

@@ -31,5 +31,7 @@ python3 packages/doors-instalador-visual/arte/gerar-artes.py /tmp/artes-svg
 node packages/doors-instalador-visual/arte/renderizar.js /tmp/artes-svg /tmp/artes-png
 ```
 
-Depois reduza para 600x600 e copie para `raiz/usr/share/doors/instalador/`. `porta.svg` e
+Depois reduza para 600x600 e copie para `raiz/usr/share/doors/instalador/`. `arte/hd-doors.png` (o desenho do passo de disco) é a
+imagem do HD com a porta do Doors colada, já sem fundo e sem sombra.
+`porta.svg` e
 `face.svg` são cópias de `arte/logos/logo.svg` e `arte/fontes/face.svg` do doors-componentes.
