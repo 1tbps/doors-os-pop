@@ -24,3 +24,5 @@ system-config-printer
 flatpak
 # idiomas chinês, japonês e coreano (sem ela aparecem quadradinhos, até na lista do instalador)
 fonts-noto-cjk
+# QR code do app Hotspot Wi-Fi (/usr/lib/doors/hotspot)
+qrencode

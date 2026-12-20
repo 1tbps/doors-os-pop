@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Hotspot Wi-Fi
+Comment=Reparte a internet deste computador por uma rede Wi-Fi com o nome dele
+Exec=/usr/lib/doors/hotspot
+Icon=network-wireless-hotspot
+Categories=Network;
+Keywords=hotspot;wifi;wi-fi;roteador;compartilhar;internet;
