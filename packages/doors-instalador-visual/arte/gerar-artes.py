@@ -12,6 +12,7 @@ def b64(nome):
 
 PORTA = b64("porta.svg")
 FACE = b64("face.svg")
+HD = b64("hd.svg")
 
 def moldura(miolo, anel="#47a1e6"):
     return f'''<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1000" height="1000" viewBox="0 0 1000 1000">
@@ -79,35 +80,9 @@ def cadeado(x=500, y=640, s=1.0):
 OURO = '<defs><linearGradient id="ouro" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f6cf6a"/><stop offset="1" stop-color="#c98f22"/></linearGradient></defs>'
 
 def disco():
-    """HD no estilo dos ícones de disco do macOS: bloco de alumínio visto de cima, em perspectiva,
-    com a frente escura e o LED verde; a porta do Doors fica gravada no tampo."""
-    tampo = "M-238 -168 H238 Q256 -168 262 -150 L318 2 Q324 22 302 22 H-302 Q-324 22 -318 2 L-262 -150 Q-256 -168 -238 -168 Z"
-    escovado = "".join(f'<path d="M{-250 - k * 0.37:.0f} {-150 + k} H{250 + k * 0.37:.0f}" stroke="#fff" stroke-opacity="{0.18 if k % 2 else 0.1}" stroke-width="2"/>'
-                       for k in range(8, 170, 9))
-    parafusos = "".join(f'<g transform="translate({x},{y}) scale(1,0.6)"><circle r="12" fill="#b9c4d0" stroke="#5b6b7f" stroke-width="3"/>'
-                        f'<path d="M-6 0 H6" stroke="#5b6b7f" stroke-width="3" stroke-linecap="round"/></g>'
-                        for x, y in ((-228, -146), (228, -146), (-284, 0), (284, 0)))
-    return f'''<defs>
- <linearGradient id="aluminio" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#f4f7fa"/><stop offset="0.6" stop-color="#d6dee7"/><stop offset="1" stop-color="#b9c4d0"/></linearGradient>
- <linearGradient id="frente" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7d8a99"/><stop offset="1" stop-color="#4b5664"/></linearGradient>
- <radialGradient id="led" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#b8ffd0"/><stop offset="0.45" stop-color="#3fdc7f"/><stop offset="1" stop-color="#3fdc7f" stop-opacity="0"/></radialGradient>
- <clipPath id="tampo"><path d="{tampo}"/></clipPath>
-</defs>
-<g transform="translate(500,560)">
- <ellipse cx="0" cy="150" rx="350" ry="38" fill="#06101c" opacity="0.45"/>
- <path d="M-318 2 Q-324 22 -302 22 H302 Q324 22 318 2 V104 Q318 128 294 128 H-294 Q-318 128 -318 104 Z" fill="url(#frente)" stroke="#06101c" stroke-width="10" stroke-linejoin="round"/>
- <path d="M-296 40 H296" stroke="#fff" stroke-opacity="0.18" stroke-width="3"/>
- <rect x="-150" y="70" width="300" height="10" rx="5" fill="#06101c" opacity="0.35"/>
- <circle cx="262" cy="76" r="26" fill="url(#led)"/><circle cx="262" cy="76" r="8" fill="#e8fff0"/>
- <path d="{tampo}" fill="url(#aluminio)" stroke="#06101c" stroke-width="10" stroke-linejoin="round"/>
- <g clip-path="url(#tampo)">{escovado}
-  <path d="M-330 -60 L-120 -180 H-20 L-260 30 Z" fill="#fff" opacity="0.22"/>
- </g>
- {parafusos}
- <g transform="translate(0,-74) scale(1,0.62)" opacity="0.92">
-  <image href="{PORTA}" x="-95" y="-95" width="190" height="190"/>
- </g>
-</g>'''
+    """O ícone de disco local do sistema (drive-harddisk do tema elementary-xfce, que o tema Doors
+    herda; arte/hd.svg, GPL-3.0, github.com/shimmerproject/elementary-xfce)."""
+    return f'<image href="{HD}" x="190" y="200" width="620" height="620"/>'
 
 def anel_progresso(p=0.68):
     import math
