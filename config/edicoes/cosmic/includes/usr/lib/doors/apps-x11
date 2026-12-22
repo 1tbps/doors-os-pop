@@ -1,0 +1,33 @@
+#!/bin/sh
+# Doors OS (COSMIC): programas feitos com o Chrome por dentro abrem no modo X11 (pelo Xwayland).
+# No modo Wayland eles ignoram o ~/.XCompose e ' + c sai ć; no X11 sai ç (testado em máquina
+# real em 21/12/2026: Chrome e app do Claude). Escolha do Fernando.
+# Cada comando da lista fica desviado (dpkg-divert) por um script que acrescenta
+# --ozone-platform=x11; as atualizações dos programas não desfazem. Roda na montagem da ISO
+# e depois de cada apt (/etc/apt/apt.conf.d/90doors-apps-x11), então vale também para os
+# programas instalados depois (ex.: o app do Claude). Pode rodar à mão: sudo /usr/lib/doors/apps-x11
+LISTA="/usr/bin/google-chrome-stable /usr/bin/claude-desktop /usr/bin/code /usr/bin/discord"
+[ "$(id -u)" = 0 ] || { echo "Rode com sudo." >&2; exit 1; }
+for B in $LISTA; do
+  O="$B.doors-original"
+  desviado=$(dpkg-divert --truename "$B")
+  if [ "$desviado" = "$B" ]; then
+    # ainda não desviado: só se o programa estiver instalado
+    [ -e "$B" ] && ! grep -q "Doors OS: modo X11" "$B" 2>/dev/null || continue
+    dpkg-divert --package doors-os --add --rename --divert "$O" "$B" >/dev/null || continue
+    desviado=$O
+  fi
+  if [ ! -e "$desviado" ]; then
+    # programa removido: tira o script e o desvio
+    rm -f "$B"
+    dpkg-divert --package doors-os --remove --rename "$B" >/dev/null 2>&1 || true
+    continue
+  fi
+  cat > "$B.tmp" <<W
+#!/bin/sh
+# Doors OS: modo X11, para o ' + c dar ç no COSMIC (o original é $desviado)
+exec "$desviado" --ozone-platform=x11 "\$@"
+W
+  chmod 755 "$B.tmp" && mv -f "$B.tmp" "$B"
+done
+exit 0
