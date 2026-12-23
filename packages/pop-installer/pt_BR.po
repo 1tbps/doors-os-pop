@@ -510,7 +510,7 @@ msgstr "Reinstalar ou instalar"
 
 #: src/Views/SuccessView.vala:36
 msgid "Continue Setting Up"
-msgstr "Continue a configuração"
+msgstr "Instalação concluída"
 
 #: src/Views/TryInstallView.vala:108
 msgid "Custom (Advanced)"
