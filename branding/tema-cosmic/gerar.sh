@@ -13,6 +13,6 @@ DEST=$REPO/config/edicoes/cosmic/includes/usr/local/share
 rm -rf "$DEST/cosmic"/com.system76.CosmicTheme* 
 "${CARGO_TARGET_DIR:-target}/release/tema-doors" "$B/com.system76.CosmicThemeBundle.cosmic-dark.Builder/v2/base" \
   "$B/com.system76.CosmicThemeBundle.cosmic-light.Builder/v2/base" "$DEST" \
-  /usr/share/wallpapers/DoorsIlhaflutuante/contents/images/2560x1440.jpg
+  /usr/share/wallpapers/DoorsIlhaflutuante/contents/images/5120x2880.jpg
 find "$DEST" -type d -empty -delete
 echo "pronto: $DEST/cosmic"

@@ -6,7 +6,7 @@ Doors:
 - `fundo.png`: o fundo de reserva, embutido no programa (`res/background.png`, `include_bytes!`), que
   a tela de login mostra enquanto o usuário ainda não tem papel de parede registrado pelo cosmic-bg
   (no primeiro boot, antes do primeiro login). O do Pop é a arte do Pop (órbitas e foguete); o do
-  Doors é a ilha flutuante, o papel de parede padrão (`DoorsIlhaflutuante/.../2560x1440.jpg` do
+  Doors é a ilha flutuante, o papel de parede padrão (`DoorsIlhaflutuante/.../5120x2880.jpg` do
   doors-componentes, convertido para PNG). Depois do primeiro login a tela de login já mostra o
   papel de parede do usuário, com ou sem esta mudança.
 - `doors.patch`: o pedido de senha no campo traduzido ("Password:" → "Senha:", chave
