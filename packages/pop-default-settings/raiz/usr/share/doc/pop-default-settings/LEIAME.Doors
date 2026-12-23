@@ -1,0 +1,2 @@
+Pacote vazio do Doors OS: ocupa o lugar do pop-default-settings do Pop!_OS, que o Doors não instala
+(ver /etc/apt/preferences.d/doors-sem-pop-default-settings.pref).

@@ -817,3 +817,13 @@ msgstr "Erro ao descriptografar"
 
 #~ msgid "'%s' is unknown."
 #~ msgstr "'%s' é desconhecido."
+
+# Doors OS: tela "Programas opcionais" (src/Views/OpcionaisView.vala)
+msgid "Optional Programs"
+msgstr "Programas opcionais"
+
+msgid "What you select is downloaded and installed now, over the internet. You can also install it later, from \"Programas opcionais\" in the menu."
+msgstr "O que você marcar é baixado e instalado agora, com internet. Se preferir, instale depois pelo menu, em \"Programas opcionais\"."
+
+msgid "Installing %s (%s of %s)"
+msgstr "Instalando %s (%s de %s)"

@@ -132,6 +132,20 @@ def porta_aberta2(x=500, y=520, tam=500, interior="dia"):
  <rect x="62" y="458" width="388" height="30" rx="10" fill="#b98352" stroke="#2a1b10" stroke-width="10"/>
 </g>'''
 
+def caixa_de_programas():
+    """Caixa aberta com blocos coloridos (programas) saindo dela."""
+    blocos = [(330, 330, "#47a1e6", -10, "M-24 0 H24 M0 -24 V24"), (500, 250, "#3fbf7f", 4, "M-24 4 L-6 22 L26 -18"),
+              (668, 335, "#f6cf6a", 12, "M-20 -26 L26 0 L-20 26 Z"), (430, 450, "#e5534b", 6, "M-26 -14 H26 M-26 14 H26"),
+              (592, 455, "#8f7be8", -7, "M0 -26 L26 0 L0 26 L-26 0 Z")]
+    desenho = "".join(f'''<g transform="translate({x},{y}) rotate({r})"><rect x="-66" y="-66" width="132" height="132" rx="32" fill="{cor}" stroke="#06101c" stroke-width="10"/>
+<path d="{traco}" fill="none" stroke="#fff" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/></g>''' for x, y, cor, r, traco in blocos)
+    return f'''<ellipse cx="500" cy="450" rx="330" ry="260" fill="url(#luz)" opacity="0.8"/>
+<path d="M250 540 L330 470 H670 L750 540 Z" fill="#5d3b1f" stroke="#2a1b10" stroke-width="10" stroke-linejoin="round"/>
+{desenho}
+<rect x="250" y="540" width="500" height="270" rx="14" fill="url(#madeira)" stroke="#2a1b10" stroke-width="12"/>
+<path d="M250 540 L170 610 L200 650 L262 590 Z M750 540 L830 610 L800 650 L738 590 Z" fill="#b98352" stroke="#2a1b10" stroke-width="10" stroke-linejoin="round"/>
+<image href="{PORTA}" x="415" y="585" width="170" height="170"/>'''
+
 MAD = '<defs><linearGradient id="madeira" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a5a32"/><stop offset="0.5" stop-color="#b07a48"/><stop offset="1" stop-color="#7d4f2b"/></linearGradient></defs>'
 
 ARTES = {
@@ -140,6 +154,7 @@ ARTES = {
     "try-install": porta(440, 510, 500) + pendrive(735, 650),
     "disks": disco(),
     "encrypt": OURO + porta(500, 430, 430) + cadeado(500, 700, 0.95),
+    "opcionais": MAD + caixa_de_programas(),
     "progress": anel_progresso() + porta(500, 500, 430),
     "success": MAD + porta_aberta2(500, 495, 540, "noite") + check(690, 690),
     "issue": porta(440, 520, 470) + alerta(),

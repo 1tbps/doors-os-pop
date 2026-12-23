@@ -116,6 +116,10 @@ rm -f "$CH/etc/apt/sources.list.d/google-chrome.list"
 # Com ele instalado, os componentes do Doors vêm do APT do Doors, como nas máquinas instaladas.
 deb=$("$R/scripts/empacotar-release.sh" "$CH/tmp/doors-debs")
 no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+# pacote vazio no lugar do pop-default-settings, que é bloqueado mas o apt trata como essencial: sem
+# ele o "apt full-upgrade" para com erro (packages/pop-default-settings)
+deb=$("$R/scripts/empacotar-raiz.sh" pop-default-settings "$CH/tmp/doors-debs" 9999+doors1)
+no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
 no_chroot apt-get update
 # Componentes do Doors (repositório doors-componentes: Digitação, etiqueta, tema, papéis de parede...).
 # Digitação e Corporativo vêm instalados; o instalador remove se a pessoa desmarcar nos Opcionais.
@@ -254,11 +258,12 @@ cp -r "$EA/usr/share/grub/themes/doors" "$IMG/boot/grub/themes/"
 cat > "$IMG/boot/grub/grub.cfg" <<G
 set timeout=5
 set default=0
-loadfont unicode
+if [ "\$lockdown" != y ]; then loadfont unicode; fi
 set menu_color_normal=white/black
 set menu_color_highlight=black/light-gray
 if [ -e /boot/grub/themes/doors/theme.txt ]; then
-  for f in /boot/grub/themes/doors/*.pf2; do loadfont \$f; done
+  # com o Secure Boot o GRUB recusa as fontes ("prohibited by secure boot policy") e usa a embutida
+  if [ "\$lockdown" != y ]; then for f in /boot/grub/themes/doors/*.pf2; do loadfont \$f; done; fi
   insmod gfxterm
   insmod jpeg
   insmod png

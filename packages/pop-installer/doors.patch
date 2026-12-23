@@ -40,6 +40,86 @@ index 9e3d5dc..96ed98b 100644
          uint8[]? main = Distinst.locale_get_main_country (lang_prefix);
          if (main != null) {
              return Utils.string_from_utf8 (main);
+diff --git a/src/Helpers/LogHelper.vala b/src/Helpers/LogHelper.vala
+index 814ff99..e0a7b29 100644
+--- a/src/Helpers/LogHelper.vala
++++ b/src/Helpers/LogHelper.vala
+@@ -36,6 +36,9 @@ static string level_name (Distinst.LogLevel level) {
+ public class LogHelper : GLib.Object {
+     public Gtk.TextBuffer buffer { public get; construct; }
+ 
++    // Doors OS: cada mensagem do distinst, para a barra dizer qual opcional está instalando
++    public signal void mensagem (string texto);
++
+     private static LogHelper _instance;
+     public static unowned LogHelper get_default () {
+         if (_instance == null) {
+@@ -61,6 +64,7 @@ public class LogHelper : GLib.Object {
+             buffer.get_end_iter (out end_iter);
+             string new_line = "\n" + level_name (level) + ": " + message;
+             buffer.insert (ref end_iter, new_line, new_line.length);
++            mensagem (message);
+             return GLib.Source.REMOVE;
+         });
+     }
+diff --git a/src/MainWindow.vala b/src/MainWindow.vala
+index 19c9eda..e24e5dc 100644
+--- a/src/MainWindow.vala
++++ b/src/MainWindow.vala
+@@ -21,6 +21,7 @@ public class Installer.MainWindow : Gtk.Dialog {
+     private bool check_ignored = false;
+     private DiskView disk_view;
+     private EncryptView encrypt_view;
++    private OpcionaisView? opcionais_view = null;
+     private ErrorView error_view;
+     private Installer.CheckView check_view;
+     private KeyboardLayoutView keyboard_layout_view;
+@@ -672,7 +673,7 @@ public class Installer.MainWindow : Gtk.Dialog {
+                 unowned Configuration config = Configuration.get_default ();
+                 config.luks = (owned) partitioning_view.luks;
+                 config.mounts = (owned) partitioning_view.mounts;
+-                load_user_view (partitioning_view, load_try_install_view, load_progress_view);
++                load_user_view (partitioning_view, load_try_install_view, () => load_opcionais_view (user_view));
+             });
+ 
+             stack.add (partitioning_view);
+@@ -687,7 +688,7 @@ public class Installer.MainWindow : Gtk.Dialog {
+             encrypt_view = new EncryptView ();
+             encrypt_view.previous_view = disk_view;
+             stack.add (encrypt_view);
+-            encrypt_view.next_step.connect (() => load_progress_view ());
++            encrypt_view.next_step.connect (() => load_opcionais_view (encrypt_view));
+         }
+ 
+         if (Configuration.get_default ().password != null) {
+@@ -700,6 +701,27 @@ public class Installer.MainWindow : Gtk.Dialog {
+         encrypt_view.reset ();
+     }
+ 
++    /** Doors OS: programas opcionais, a última escolha antes de instalar. */
++    private void load_opcionais_view (Gtk.Widget prev_view) {
++        if (opcionais_view == null) {
++            opcionais_view = new OpcionaisView ();
++            opcionais_view.next_step.connect (() => load_progress_view ());
++            opcionais_view.cancel.connect (() => {
++                stack.visible_child = opcionais_view.previous_view;
++            });
++            stack.add (opcionais_view);
++        }
++
++        if (!opcionais_view.tem_opcionais) {
++            load_progress_view ();
++            return;
++        }
++
++        opcionais_view.previous_view = prev_view;
++        stack.visible_child = opcionais_view;
++        opcionais_view.reset ();
++    }
++
+     private void load_progress_view () {
+         check_ignored = true;
+ 
 diff --git a/src/Views/EncryptView.vala b/src/Views/EncryptView.vala
 index 10d3e4c..2ccffa6 100644
 --- a/src/Views/EncryptView.vala
@@ -104,8 +184,154 @@ index feebeba..828a749 100644
  
              var grid = new Gtk.Grid ();
              grid.column_spacing = 6;
+diff --git a/src/Views/OpcionaisView.vala b/src/Views/OpcionaisView.vala
+new file mode 100644
+index 0000000..754750a
+--- /dev/null
++++ b/src/Views/OpcionaisView.vala
+@@ -0,0 +1,140 @@
++// Doors OS: tela "Programas opcionais", com as mesmas escolhas da tela "Opcionais" do Calamares do
++// Doors Ubuntu e Debian. A lista vem de /usr/lib/doors/opcionais, o mesmo programa que instala.
++// Aqui só se escolhe: quem instala é o distinst do Doors, dentro do sistema novo, que lê as
++// escolhas do arquivo ESCOLHAS.
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++public class OpcionaisView : AbstractInstallerView {
++    public signal void next_step ();
++
++    private const string PROGRAMA = "/usr/lib/doors/opcionais";
++    private const string ESCOLHAS = "/run/doors-opcionais";
++
++    private class Opcional {
++        public string id;
++        public bool ja_vem;
++        public Gtk.CheckButton caixa;
++    }
++
++    private GenericArray<Opcional> opcionais;
++    private Gtk.Button next_button;
++
++    /** Falso se não há o que oferecer (ex.: o programa dos opcionais não está na ISO). */
++    public bool tem_opcionais { get { return opcionais.length > 0; } }
++
++    public OpcionaisView () {
++        Object (
++            cancellable: true,
++            title: _("Optional Programs"),
++            artwork: "opcionais"
++        );
++    }
++
++    construct {
++        opcionais = new GenericArray<Opcional> ();
++
++        var lista = new Gtk.Box (Gtk.Orientation.VERTICAL, 12) {
++            margin = 6
++        };
++        carregar (lista);
++
++        var explicacao = new Gtk.Label (_("What you select is downloaded and installed now, over the internet. You can also install it later, from \"Programas opcionais\" in the menu.")) {
++            hexpand = true,
++            max_width_chars = 52,
++            wrap = true,
++            xalign = 0
++        };
++
++        var rolagem = new Gtk.ScrolledWindow (null, null) {
++            hscrollbar_policy = Gtk.PolicyType.NEVER,
++            overlay_scrolling = false,
++            vexpand = true
++        };
++        rolagem.add (lista);
++
++        var conteudo = new Gtk.Box (Gtk.Orientation.VERTICAL, 12);
++        conteudo.add (explicacao);
++        conteudo.add (rolagem);
++        content_area.attach (conteudo, 1, 0, 1, 2);
++
++        cancel_button.label = _("Back");
++
++        next_button = new Gtk.Button.with_label (_("Install")) {
++            can_default = true
++        };
++        next_button.get_style_context ().add_class (Gtk.STYLE_CLASS_SUGGESTED_ACTION);
++        next_button.clicked.connect (() => {
++            guardar ();
++            next_step ();
++        });
++        action_area.add (next_button);
++
++        show_all ();
++    }
++
++    public void reset () {
++        next_button.grab_focus ();
++        next_button.has_default = true;
++    }
++
++    /** Uma caixa de marcar por opcional; os que já vêm no sistema aparecem marcados. */
++    private void carregar (Gtk.Box lista) {
++        string saida;
++        try {
++            Process.spawn_sync (null, { PROGRAMA, "listar" }, null, 0, null, out saida, null, null);
++        } catch (Error e) {
++            warning ("Doors: não deu para ler os opcionais: %s", e.message);
++            return;
++        }
++
++        foreach (unowned string linha in saida.split ("\n")) {
++            // ID, nome, descrição e "sim" se já vem no sistema
++            string[] campos = linha.split ("\t");
++            if (campos.length != 4) {
++                continue;
++            }
++
++            var texto = new Gtk.Label (null) {
++                margin_start = 6,
++                wrap = true,
++                max_width_chars = 46,
++                xalign = 0
++            };
++            texto.set_markup ("<b>%s</b>\n<small>%s</small>".printf (
++                Markup.escape_text (campos[1]), Markup.escape_text (campos[2])));
++
++            var opcional = new Opcional ();
++            opcional.id = campos[0];
++            opcional.ja_vem = campos[3] == "sim";
++            opcional.caixa = new Gtk.CheckButton () {
++                active = opcional.ja_vem
++            };
++            opcional.caixa.add (texto);
++            opcionais.add (opcional);
++            lista.add (opcional.caixa);
++        }
++    }
++
++    /** Grava uma linha "instalar ID" ou "remover ID" para cada escolha. */
++    private void guardar () {
++        var linhas = new StringBuilder ();
++        opcionais.foreach ((o) => {
++            if (o.caixa.active && !o.ja_vem) {
++                linhas.append ("instalar %s\n".printf (o.id));
++            } else if (!o.caixa.active && o.ja_vem) {
++                linhas.append ("remover %s\n".printf (o.id));
++            }
++        });
++
++        if (Installer.App.test_mode) {
++            stderr.printf ("Doors: opcionais escolhidos:\n%s", linhas.str);
++            return;
++        }
++
++        try {
++            FileUtils.set_contents (ESCOLHAS, linhas.str);
++        } catch (Error e) {
++            warning ("Doors: não deu para gravar os opcionais escolhidos: %s", e.message);
++        }
++    }
++}
 diff --git a/src/Views/ProgressView.vala b/src/Views/ProgressView.vala
-index 6e18d12..8ddd01b 100644
+index 6e18d12..b06e74e 100644
 --- a/src/Views/ProgressView.vala
 +++ b/src/Views/ProgressView.vala
 @@ -35,7 +35,11 @@ public class ProgressView : AbstractInstallerView {
@@ -121,7 +347,34 @@ index 6e18d12..8ddd01b 100644
          artwork.get_style_context ().add_class ("progress");
          artwork.get_style_context ().add_class ("artwork");
          artwork.vexpand = true;
-@@ -346,3 +350,77 @@ public class ProgressView : AbstractInstallerView {
+@@ -67,9 +71,26 @@ public class ProgressView : AbstractInstallerView {
+                 : (Gtk.Widget) artwork;
+         });
+ 
++        LogHelper.get_default ().mensagem.connect (mostrar_opcional);
++
+         show_all ();
+     }
+ 
++    /** Doors OS: "passo:N:TOTAL:NOME", do /usr/lib/doors/opcionais, vira "Instalando NOME (N de TOTAL)". */
++    private void mostrar_opcional (string texto) {
++        int inicio = texto.index_of ("passo:");
++        if (inicio < 0) {
++            return;
++        }
++
++        string[] campos = texto.substring (inicio).split (":", 4);
++        if (campos.length == 4) {
++            progressbar_label.label = campos[1] == "0"
++                ? campos[3] + "..."
++                : _("Installing %s (%s of %s)").printf (campos[3], campos[1], campos[2]);
++        }
++    }
++
+     public string get_log () {
+         return terminal.log;
+     }
+@@ -346,3 +367,77 @@ public class ProgressView : AbstractInstallerView {
          };
      }
  }
@@ -229,3 +482,15 @@ index 292a837..53ece1c 100644
          primary_label.halign = Gtk.Align.START;
          primary_label.valign = Gtk.Align.END;
          primary_label.get_style_context ().add_class (Granite.STYLE_CLASS_PRIMARY_LABEL);
+diff --git a/src/meson.build b/src/meson.build
+index 472c8a6..f4dec63 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -23,6 +23,7 @@ vala_files = [
+     'Views/ErrorView.vala',
+     'Views/KeyboardLayoutView.vala',
+     'Views/LanguageView.vala',
++    'Views/OpcionaisView.vala',
+     'Views/OptionsView.vala',
+     'Views/PartitioningView.vala',
+     'Views/ProgressView.vala',

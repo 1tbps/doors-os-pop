@@ -137,6 +137,7 @@
 .os-installer .artwork.try-install    { background-image: url("file:///usr/share/doors/instalador/try-install.png"); }
 .os-installer .artwork.disks          { background-image: url("file:///usr/share/doors/instalador/disks.png"); }
 .os-installer .artwork.encrypt        { background-image: url("file:///usr/share/doors/instalador/encrypt.png"); }
+.os-installer .artwork.opcionais      { background-image: url("file:///usr/share/doors/instalador/opcionais.png"); }
 .os-installer .artwork.success        { background-image: url("file:///usr/share/doors/instalador/success.png"); }
 .os-installer .artwork.issue          { background-image: url("file:///usr/share/doors/instalador/issue.png"); }
 .os-installer .artwork.error          { background-image: url("file:///usr/share/doors/instalador/error.png"); }

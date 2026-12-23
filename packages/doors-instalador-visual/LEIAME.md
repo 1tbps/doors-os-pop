@@ -8,7 +8,7 @@ junto com o instalador.
   "de usuário" dele e vale por cima do tema Pop-dark e do CSS do instalador. Tudo fica dentro de
   `.os-installer` (a janela do instalador).
 - `raiz/usr/share/doors/instalador/*.png`: um desenho por passo, com o nome da classe CSS que o
-  instalador usa (language, keyboard, disks, encrypt, progress, success, try-install, issue,
+  instalador usa (language, keyboard, disks, encrypt, opcionais, progress, success, try-install, issue,
   error, create-account; o de "progress" é animado, veja abaixo).
 - `raiz/usr/share/doors/instalador/instalando/`: o passo "Instalando", a ilha flutuante (papel de
   parede padrão) parada e o céu girando atrás, uma volta por minuto. Quem gira é o instalador do

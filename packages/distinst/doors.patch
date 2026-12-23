@@ -49,10 +49,18 @@ index 6def488..05c9635 100644
                              loader.as_ref(),
                          ][..];
 diff --git a/src/installer/steps/configure/chroot_conf.rs b/src/installer/steps/configure/chroot_conf.rs
-index 1e6c87a..db3a009 100644
+index 1e6c87a..bc67280 100644
 --- a/src/installer/steps/configure/chroot_conf.rs
 +++ b/src/installer/steps/configure/chroot_conf.rs
-@@ -108,7 +108,9 @@ impl<'a> ChrootConfigurator<'a> {
+@@ -4,6 +4,7 @@ use crate::misc;
+ use partition_identity::PartitionID;
+ use proc_mounts::MountList;
+ use std::path::PathBuf;
++use std::process::Stdio;
+ use std::{
+     fs,
+     io::{self, Write},
+@@ -108,7 +109,9 @@ impl<'a> ChrootConfigurator<'a> {
  
      /// Add the apt repository on the image, so that packages may be installed from it.
      pub fn cdrom_add(&self) -> io::Result<()> {
@@ -63,7 +71,7 @@ index 1e6c87a..db3a009 100644
              let sources_path = "/etc/apt/sources.list.d/cdrom.sources";
              if Path::new(sources_path).exists() {
                  info!("apt-cdrom already configured in {}", sources_path);
-@@ -167,7 +169,9 @@ impl<'a> ChrootConfigurator<'a> {
+@@ -167,7 +170,9 @@ impl<'a> ChrootConfigurator<'a> {
  
      /// Disable that repository, now that they system has been installed.
      pub fn cdrom_disable(&self) -> io::Result<()> {
@@ -74,7 +82,7 @@ index 1e6c87a..db3a009 100644
              let sources_path = "/etc/apt/sources.list.d/cdrom.sources";
              if Path::new(sources_path).exists() {
                  info!("removing apt-cdrom source in {}", sources_path);
-@@ -357,6 +361,13 @@ impl<'a> ChrootConfigurator<'a> {
+@@ -357,6 +362,13 @@ impl<'a> ChrootConfigurator<'a> {
              })?;
          }
  
@@ -88,7 +96,56 @@ index 1e6c87a..db3a009 100644
          self.chroot
              .command(
                  "/usr/bin/env",
-@@ -637,13 +648,15 @@ fn set_cosmic_xkb_config(config: &Config, path: PathBuf) -> io::Result<()> {
+@@ -412,6 +424,48 @@ impl<'a> ChrootConfigurator<'a> {
+         self.chroot.command("ln", &["-sf", resolvconf, "/etc/resolv.conf"]).run()
+     }
+ 
++    /// Doors OS: instala (ou tira) os programas opcionais com o /usr/lib/doors/opcionais do sistema
++    /// novo. Sem internet, ou se um programa falhar, ele fica anotado lá e o "Programas opcionais"
++    /// lembra no primeiro login; por isso um erro aqui só vai para o registro.
++    pub fn opcionais_doors(&self, escolhas: &Path) {
++        let texto = match fs::read_to_string(escolhas) {
++            Ok(texto) => texto,
++            Err(why) => {
++                info!("Doors OS: sem programas opcionais ({}: {})", escolhas.display(), why);
++                return;
++            }
++        };
++
++        for acao in &["remover", "instalar"] {
++            let mut args = vec![*acao];
++            args.extend(texto.lines().filter_map(|linha| {
++                let mut campos = linha.split_whitespace();
++                if campos.next() == Some(*acao) { campos.next() } else { None }
++            }));
++            if args.len() == 1 {
++                continue;
++            }
++
++            info!("Doors OS: programas opcionais: {}", args.join(" "));
++            let resultado = self
++                .chroot
++                .command("/usr/lib/doors/opcionais", &args)
++                .stdin(Stdio::null())
++                .run_with_callbacks(
++                    // o andamento de cada download (centenas de linhas) fica fora do registro
++                    |linha| {
++                        if !["dlstatus:", "pmstatus:", "fpstatus:"].iter().any(|p| linha.starts_with(p)) {
++                            info!("{}", linha)
++                        }
++                    },
++                    |linha| warn!("{}", linha),
++                );
++            if let Err(why) = resultado {
++                warn!("Doors OS: programas opcionais: {}", why);
++            }
++        }
++    }
++
+     pub fn recovery(
+         &self,
+         config: &Config,
+@@ -637,13 +691,15 @@ fn set_cosmic_xkb_config(config: &Config, path: PathBuf) -> io::Result<()> {
      model: "{}",
      layout: "{}",
      variant: "{}",
@@ -107,10 +164,21 @@ index 1e6c87a..db3a009 100644
      .with_context(|err| {
          format!("failed to write keyboard layout to {}: {}", path.display(), err)
 diff --git a/src/installer/steps/configure/mod.rs b/src/installer/steps/configure/mod.rs
-index a5a5b65..c63c6a2 100644
+index a5a5b65..4277adc 100644
 --- a/src/installer/steps/configure/mod.rs
 +++ b/src/installer/steps/configure/mod.rs
-@@ -253,7 +253,7 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
+@@ -33,6 +33,10 @@ const FSTAB_HEADER: &[u8] = b"# /etc/fstab: static file system information.
+ # <file system>  <mount point>  <type>  <options>  <dump>  <pass>
+ ";
+ 
++/// Doors OS: as escolhas da tela "Programas opcionais" do instalador, uma por linha
++/// ("instalar ID" ou "remover ID").
++const DOORS_OPCIONAIS: &str = "/run/doors-opcionais";
++
+ macro_rules! file_create {
+     ($path:expr, $perm:expr, [ $($data:expr),+ ]) => {{
+         let mut file = misc::create($path)?;
+@@ -253,7 +257,7 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
          // Remove incompatible bootloader packages
          match Bootloader::detect() {
              Bootloader::Bios => {
@@ -119,7 +187,7 @@ index a5a5b65..c63c6a2 100644
                      remove.push("kernelstub");
                  }
              }
-@@ -267,8 +267,19 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
+@@ -267,8 +271,19 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
  
          chroot.initramfs_disable()?;
  
@@ -141,7 +209,7 @@ index a5a5b65..c63c6a2 100644
          let machine_id = chroot.generate_machine_id();
          let netresolv = chroot.netresolve();
          let locale = chroot.generate_locale(&config.lang);
-@@ -311,12 +322,19 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
+@@ -311,12 +326,19 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
          callback(70);
  
          let apt_remove = chroot.apt_remove(&remove);
@@ -167,7 +235,20 @@ index a5a5b65..c63c6a2 100644
  
          map_errors! {
              apt_remove => "error removing packages";
-@@ -372,6 +390,30 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
+@@ -351,6 +373,12 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
+ 
+         callback(90);
+ 
++        // Doors OS: os programas opcionais escolhidos no instalador, com o sistema já pronto para
++        // ligar. Nada aqui interrompe a instalação.
++        if iso_os_release.name == "Doors OS" {
++            chroot.opcionais_doors(Path::new(DOORS_OPCIONAIS));
++        }
++
+         // Sync to the disk before unmounting
+         unsafe {
+             libc::sync();
+@@ -372,6 +400,30 @@ pub fn configure<D: InstallerDiskOps, P: AsRef<Path>, S: AsRef<str>, F: FnMut(i3
      Ok(())
  }
  

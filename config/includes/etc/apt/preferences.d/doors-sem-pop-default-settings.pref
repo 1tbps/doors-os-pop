@@ -1,6 +1,7 @@
 # O pop-default-settings troca o /etc/os-release e o /etc/issue pelos do Pop (dpkg-divert, o mesmo
 # que o doors-release faz) e grava a própria fonte do Pop. Os dois brigariam pelo nome do sistema:
-# o Doors não instala esse pacote.
+# o Doors não instala esse pacote. No lugar dele fica um pacote vazio com o mesmo nome
+# (packages/pop-default-settings), porque o apt o trata como essencial e o full-upgrade parava sem ele.
 Package: pop-default-settings pop-default-settings-*
 Pin: version *
 Pin-Priority: -1
