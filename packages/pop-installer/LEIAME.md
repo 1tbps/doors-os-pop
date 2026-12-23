@@ -1,6 +1,6 @@
 # pop-installer do Doors
 
-O instalador do Pop!_OS (github.com/pop-os/installer) com duas mudanças do Doors:
+O instalador do Pop!_OS (github.com/pop-os/installer) com as mudanças do Doors:
 
 - `doors.patch`: o português vem primeiro na lista de idiomas (e já selecionado), com o Brasil
   como país; o teclado brasileiro vem escolhido em seguida.
@@ -20,6 +20,12 @@ O instalador do Pop!_OS (github.com/pop-os/installer) com duas mudanças do Door
 - `pt_BR.po`: tradução completa para o português do Brasil, no lugar da do Pop (que deixava
   metade das telas em inglês, como "Clean Install" e "Next"). Onde o Pop escreve "Pop!_OS", a
   tradução diz "Doors OS".
+
+- `doors.patch` também acrescenta a tela "Programas opcionais" (`src/Views/OpcionaisView.vala`), a
+  última antes de instalar, com as escolhas do Calamares do Doors Ubuntu e Debian. A lista vem de
+  `/usr/lib/doors/opcionais listar`, e as escolhas vão para `/run/doors-opcionais` ("instalar ID" ou
+  "remover ID"), que o distinst do Doors lê (doors6 dos dois). Durante a instalação a barra diz qual
+  programa está sendo instalado.
 
 As cores e os desenhos não estão aqui: vêm do pacote `doors-instalador-visual`.
 

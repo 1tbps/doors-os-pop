@@ -7,6 +7,9 @@ apparmor
 nano
 bash-completion
 command-not-found
+# comando ping, sem precisar ser administrador (o ubuntu-standard só traz o tracepath)
+iputils-ping
+linux-sysctl-defaults
 linux-generic
 # initramfs: o dracut, como no Ubuntu 26.04 e no Pop (a sessão ao vivo também sobe por ele)
 dracut

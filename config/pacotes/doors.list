@@ -7,3 +7,5 @@ doors-etiqueta
 doors-oh-my-bash
 doors-papeis-de-parede
 doors-plymouth
+# ª e º no teclado EUA internacional: Alt da direita + 9 e + 0, como no Mac
+doors-teclado

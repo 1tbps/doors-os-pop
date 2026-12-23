@@ -24,6 +24,9 @@ O que o `doors.patch` muda, só quando o sistema é o Doors OS:
   de fábrica do Doors. Com ABNT2 ou EUA escolhido, ficam os dois (ABNT2 e EUA internacional), o
   escolhido em primeiro, e Alt+Shift alterna (`grp:alt_shift_toggle`). A tela de login abre no
   primeiro. Outros teclados ficam como escolhidos. Desde 18/12/2026 (doors5).
+- **Programas opcionais**: no fim, com o sistema já pronto para ligar, instala dentro dele o que foi
+  escolhido no instalador (`/run/doors-opcionais`), pelo `/usr/lib/doors/opcionais`. Um erro ali não
+  para a instalação: o programa fica pendente e é lembrado no primeiro login. Desde 23/12/2026 (doors6).
 
 Versão: a do Pop + `+doors<N>` (ex.: `0.3.2~1795462566~26.04~19fa0d4+doors1`), maior que a do Pop,
 então o apt sempre escolhe a do Doors. Fonte e commit: `fonte.env`.
