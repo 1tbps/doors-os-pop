@@ -61,6 +61,12 @@
     color: #ffffff;
 }
 
+/* o tema do Pop pinta de preto o texto (label) da linha escolhida: sem isto, a cor da linha não chega nele */
+.os-installer list row:selected label,
+.os-installer list row:selected:hover label {
+    color: #ffffff;
+}
+
 /* botões */
 .os-installer button {
     background-color: @alpendre_linha;
