@@ -1,0 +1,80 @@
+diff --git a/i18n/en/cosmic_greeter.ftl b/i18n/en/cosmic_greeter.ftl
+index fa77b09..c905a83 100644
+--- a/i18n/en/cosmic_greeter.ftl
++++ b/i18n/en/cosmic_greeter.ftl
+@@ -36,3 +36,6 @@ auth-error-credentials = Incorrect password. Please check your keyboard layout a
+ auth-error-denied = Access denied.
+ auth-error-maxtries = Too many failed authentication attempts.
+ auth-error-account = Account is unavailable or disabled.
++
++# Alpendre OS: PAM password prompt (packages/cosmic-greeter)
++alpendre-password-prompt = Password:
+diff --git a/i18n/pt-BR/cosmic_greeter.ftl b/i18n/pt-BR/cosmic_greeter.ftl
+index c50a72b..5543c0e 100644
+--- a/i18n/pt-BR/cosmic_greeter.ftl
++++ b/i18n/pt-BR/cosmic_greeter.ftl
+@@ -36,3 +36,6 @@ auth-error-denied = Acesso negado.
+ auth-error-maxtries = Muitas tentativas de autenticação falharam.
+ auth-error-account = A conta está indisponível ou desativada.
+ on-screen-keyboard = Teclado virtual
++
++# Alpendre OS: pedido de senha do PAM (packages/cosmic-greeter)
++alpendre-password-prompt = Senha:
+diff --git a/i18n/pt/cosmic_greeter.ftl b/i18n/pt/cosmic_greeter.ftl
+index 1cd0834..88f3af5 100644
+--- a/i18n/pt/cosmic_greeter.ftl
++++ b/i18n/pt/cosmic_greeter.ftl
+@@ -27,3 +27,6 @@ accessibility = Acessibilidade
+ caps-lock = A tecla Caps Lock está ativada.
+ enter-user = Insira o nome manualmente...
+ type-username = Nome de utilizador:
++
++# Alpendre OS: pedido de senha do PAM (packages/cosmic-greeter)
++alpendre-password-prompt = Palavra-passe:
+diff --git a/src/common.rs b/src/common.rs
+index 0a768cf..bc1787c 100644
+--- a/src/common.rs
++++ b/src/common.rs
+@@ -42,6 +42,16 @@ impl ActiveLayout {
+     }
+ }
+ 
++/// Alpendre OS: o pedido do PAM vem sempre em inglês ("Password:"): o greetd não chama setlocale, e o
++/// PAM traduz pelo locale do processo. Só o texto mostrado no campo é traduzido; o pedido original
++/// continua indo e voltando como veio.
++pub fn traduzir_prompt(prompt: &str) -> String {
++    match prompt.trim() {
++        "Password:" => crate::fl!("alpendre-password-prompt"),
++        _ => prompt.to_string(),
++    }
++}
++
+ pub struct Common<M> {
+     pub wayland_connection: Option<Connection>,
+     pub keyboard_layout: Option<ZcosmicKeyboardLayoutV1>,
+diff --git a/src/greeter.rs b/src/greeter.rs
+index 8847bcd..ec6508b 100644
+--- a/src/greeter.rs
++++ b/src/greeter.rs
+@@ -889,7 +889,7 @@ impl App {
+                                 .cloned()
+                                 .unwrap_or_else(|| cosmic::widget::Id::new("text_input"));
+                             let mut text_input = widget::secure_input(
+-                                prompt.clone(),
++                                crate::common::traduzir_prompt(prompt),
+                                 value.as_str(),
+                                 Some(
+                                     common::Message::Prompt(
+diff --git a/src/locker.rs b/src/locker.rs
+index 23f538c..fa08546 100644
+--- a/src/locker.rs
++++ b/src/locker.rs
+@@ -556,7 +556,7 @@ impl App {
+                             .unwrap_or_else(|| cosmic::widget::Id::new("text_input"));
+ 
+                         let mut text_input = widget::secure_input(
+-                            prompt.clone(),
++                            crate::common::traduzir_prompt(prompt),
+                             value.as_str(),
+                             Some(
+                                 common::Message::Prompt(

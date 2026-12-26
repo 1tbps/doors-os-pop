@@ -14,10 +14,10 @@ linux-generic
 # initramfs: o dracut, como no Ubuntu 26.04 e no Pop (a sessão ao vivo também sobe por ele)
 dracut
 # carregador de boot do sistema instalado; o kernelstub (do Pop) copia o kernel para a partição EFI
-# e grava as opções ("quiet splash": tela de boot do Doors). Configuração: /etc/kernelstub/configuration
+# e grava as opções ("quiet splash": tela de boot do Alpendre). Configuração: /etc/kernelstub/configuration
 systemd-boot
 kernelstub
-# entrada "Doors OS (Pop)" na placa-mãe (gravada pelo instalador)
+# entrada "Alpendre OS (Pop)" na placa-mãe (gravada pelo instalador)
 efibootmgr
 btrfs-progs
 # initramfs comprimido com zstd (sem ele o update-initramfs avisa "No zstd")
@@ -61,7 +61,7 @@ pkexec
 xdg-user-dirs
 plymouth-theme-breeze
 plymouth-label
-# two-step.so (módulo do tema doors-plymouth, o mesmo do tema bgrt)
+# two-step.so (módulo do tema alpendre-plymouth, o mesmo do tema bgrt)
 plymouth-theme-spinner
 # Fontes
 fonts-noto-core

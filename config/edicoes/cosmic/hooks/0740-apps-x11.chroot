@@ -1,4 +1,4 @@
 #!/bin/sh
-# Chrome (e outros programas feitos com ele) no modo X11, para o ' + c dar ç: ver /usr/lib/doors/apps-x11
+# Chrome (e outros programas feitos com ele) no modo X11, para o ' + c dar ç: ver /usr/lib/alpendre/apps-x11
 set -e
-/usr/lib/doors/apps-x11
+/usr/lib/alpendre/apps-x11

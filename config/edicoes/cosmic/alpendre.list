@@ -1,0 +1,6 @@
+# Componentes do Alpendre (alpendre-componentes) só da edição COSMIC: por enquanto nenhum.
+# Sem alpendre-kde-tema e alpendre-kwin-* (são do KDE; no COSMIC o visual é o do Pop).
+# Tela de login recompilada pelo Alpendre (packages/cosmic-greeter, "+alpendreN"): ela já vem instalada
+# com o COSMIC do Pop, antes de o APT do Alpendre entrar; listada aqui, o apt troca pela do Alpendre.
+cosmic-greeter
+cosmic-greeter-daemon

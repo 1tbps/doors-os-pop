@@ -1,0 +1,2 @@
+Pacote vazio do Alpendre OS: ocupa o lugar do pop-default-settings do Pop!_OS, que o Alpendre não instala
+(ver /etc/apt/preferences.d/alpendre-sem-pop-default-settings.pref).

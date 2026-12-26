@@ -1,5 +1,5 @@
-// Gera os temas Doors Escuro e Doors Claro do COSMIC a partir dos construtores do COSMIC.
-// Uso: branding/tema-cosmic/gerar.sh (chama: tema-doors <builder escuro> <builder claro> <pasta de saída> <papel de parede>)
+// Gera os temas Alpendre Escuro e Alpendre Claro do COSMIC a partir dos construtores do COSMIC.
+// Uso: branding/tema-cosmic/gerar.sh (chama: tema-alpendre <builder escuro> <builder claro> <pasta de saída> <papel de parede>)
 use cosmic_config::{Config, CosmicConfigEntry};
 use cosmic_theme::{Theme, ThemeBuilder, CosmicPalette};
 use palette::{Srgb, Srgba};
@@ -14,8 +14,8 @@ fn main(){
   let a: Vec<String> = std::env::args().collect();
   let out = PathBuf::from(&a[3]); let wp=&a[4];
   for (arq, slug, nome, id, bg, prim, sec) in [
-     (&a[1], "doors-dark", "Doors Escuro", "Dark", "#0f1b2d", "#14243b", "#1b2f4b"),
-     (&a[2], "doors-light","Doors Claro",  "Light","#f0f4f8", "#ffffff", "#e3eaf2")] {
+     (&a[1], "alpendre-dark", "Alpendre Escuro", "Dark", "#0f1b2d", "#14243b", "#1b2f4b"),
+     (&a[2], "alpendre-light","Alpendre Claro",  "Light","#f0f4f8", "#ffffff", "#e3eaf2")] {
     let mut b: ThemeBuilder = ron::from_str(&fs::read_to_string(arq).unwrap()).unwrap();
     match &mut b.palette { CosmicPalette::Dark(p)|CosmicPalette::Light(p)|CosmicPalette::HighContrastDark(p)|CosmicPalette::HighContrastLight(p) => p.name = nome.into() }
     b.accent=Some(hex("#2f86cf")); b.bg_color=Some(hexa(bg));

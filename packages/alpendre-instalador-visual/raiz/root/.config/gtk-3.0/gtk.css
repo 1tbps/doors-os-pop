@@ -1,0 +1,151 @@
+/* Alpendre OS: cores e desenhos do Alpendre no instalador do Pop (io.elementary.installer).
+ * O instalador roda como root (pkexec), então este é o gtk.css "de usuário" dele: vale por cima
+ * do tema Pop-dark e do CSS do próprio instalador. Tudo fica dentro de .os-installer (a janela
+ * do instalador), para não mudar outros programas. Pacote alpendre-instalador-visual (só no
+ * pendrive: sai do sistema instalado junto com o instalador). */
+
+@define-color alpendre_noite #0f1b2d;
+@define-color alpendre_barra #0a1421;
+@define-color alpendre_linha #14243b;
+@define-color alpendre_borda #1f3350;
+@define-color alpendre_azul #2f86cf;
+@define-color alpendre_azul_claro #47a1e6;
+@define-color alpendre_azul_escuro #2a76b8;
+@define-color alpendre_texto #f0f4f8;
+@define-color alpendre_texto_apagado #9fb3c8;
+
+/* janela e barra de título */
+.os-installer,
+.os-installer.background,
+.os-installer stack,
+.os-installer scrolledwindow,
+.os-installer viewport {
+    background-color: @alpendre_noite;
+    color: @alpendre_texto;
+}
+
+.os-installer headerbar,
+.os-installer .titlebar {
+    background-color: @alpendre_barra;
+    background-image: none;
+    border-color: @alpendre_barra;
+    box-shadow: none;
+    color: @alpendre_texto;
+}
+
+.os-installer .dim-label {
+    color: @alpendre_texto_apagado;
+}
+
+/* listas (idiomas, teclados, discos) */
+.os-installer list {
+    background-color: @alpendre_linha;
+    color: @alpendre_texto;
+    border-color: @alpendre_borda;
+}
+
+.os-installer list row,
+.os-installer list row:hover {
+    background-color: @alpendre_linha;
+    color: @alpendre_texto;
+}
+
+.os-installer list row:hover {
+    background-color: @alpendre_borda;
+}
+
+.os-installer list row:selected,
+.os-installer list row:selected:hover,
+.os-installer *:selected {
+    background-color: @alpendre_azul;
+    color: #ffffff;
+}
+
+/* botões */
+.os-installer button {
+    background-color: @alpendre_linha;
+    background-image: none;
+    border-color: @alpendre_borda;
+    box-shadow: none;
+    color: @alpendre_texto;
+    text-shadow: none;
+}
+
+.os-installer button:hover {
+    background-color: @alpendre_borda;
+}
+
+.os-installer button.suggested-action {
+    background-color: @alpendre_azul;
+    border-color: @alpendre_azul_escuro;
+    color: #ffffff;
+}
+
+.os-installer button.suggested-action:hover {
+    background-color: @alpendre_azul_claro;
+}
+
+.os-installer button.suggested-action:disabled {
+    background-color: @alpendre_linha;
+    color: @alpendre_texto_apagado;
+}
+
+/* caixas de texto (nome, usuário, senha) */
+.os-installer entry {
+    background-color: @alpendre_barra;
+    border-color: @alpendre_borda;
+    color: @alpendre_texto;
+    box-shadow: none;
+}
+
+.os-installer entry:focus {
+    border-color: @alpendre_azul;
+    box-shadow: inset 0 0 0 1px @alpendre_azul;
+}
+
+/* barra de progresso, marcadores e chaves */
+.os-installer progressbar trough {
+    background-color: @alpendre_linha;
+    border-color: @alpendre_borda;
+}
+
+.os-installer progressbar progress {
+    background-color: @alpendre_azul;
+    background-image: none;
+    border-color: @alpendre_azul_escuro;
+}
+
+.os-installer check:checked,
+.os-installer radio:checked,
+.os-installer switch:checked {
+    background-color: @alpendre_azul;
+    background-image: none;
+    border-color: @alpendre_azul_escuro;
+    color: #ffffff;
+}
+
+/* desenhos de cada passo: os do Alpendre no lugar dos do Pop, sem as animações */
+.os-installer .artwork {
+    animation: none;
+    background-size: contain;
+    background-repeat: no-repeat;
+    background-position: center;
+}
+
+.os-installer .artwork.language       { background-image: url("file:///usr/share/alpendre/instalador/language.png"); }
+.os-installer .artwork.keyboard       { background-image: url("file:///usr/share/alpendre/instalador/keyboard.png"); }
+.os-installer .artwork.try-install    { background-image: url("file:///usr/share/alpendre/instalador/try-install.png"); }
+.os-installer .artwork.disks          { background-image: url("file:///usr/share/alpendre/instalador/disks.png"); }
+.os-installer .artwork.encrypt        { background-image: url("file:///usr/share/alpendre/instalador/encrypt.png"); }
+.os-installer .artwork.opcionais      { background-image: url("file:///usr/share/alpendre/instalador/opcionais.png"); }
+.os-installer .artwork.success        { background-image: url("file:///usr/share/alpendre/instalador/success.png"); }
+.os-installer .artwork.issue          { background-image: url("file:///usr/share/alpendre/instalador/issue.png"); }
+.os-installer .artwork.error          { background-image: url("file:///usr/share/alpendre/instalador/error.png"); }
+.os-installer .artwork.create-account { background-image: url("file:///usr/share/alpendre/instalador/create-account.png"); }
+
+/* "Instalando": o instalador do Alpendre desenha a ilha parada e o céu girando atrás (classe AlpendreCeu,
+ * packages/pop-installer, com instalando/ceu.jpg e instalando/frente.png). Este quadro parado só
+ * aparece se ele não achar as duas imagens. */
+.os-installer .artwork.progress {
+    background-image: url("file:///usr/share/alpendre/instalador/instalando/progress.jpg");
+}

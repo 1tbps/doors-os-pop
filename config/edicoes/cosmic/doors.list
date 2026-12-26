@@ -1,6 +1,0 @@
-# Componentes do Doors (doors-componentes) só da edição COSMIC: por enquanto nenhum.
-# Sem doors-kde-tema e doors-kwin-* (são do KDE; no COSMIC o visual é o do Pop).
-# Tela de login recompilada pelo Doors (packages/cosmic-greeter, "+doorsN"): ela já vem instalada
-# com o COSMIC do Pop, antes de o APT do Doors entrar; listada aqui, o apt troca pela do Doors.
-cosmic-greeter
-cosmic-greeter-daemon

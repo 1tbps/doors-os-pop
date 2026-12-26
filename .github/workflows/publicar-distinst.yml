@@ -1,7 +1,7 @@
-# Compila o distinst do Doors (motor do instalador do Pop com o packages/distinst/doors.patch)
-# num container Ubuntu 26.04, assina e publica no repositório APT do Doors, na pasta do Pop.
+# Compila o distinst do Alpendre (motor do instalador do Pop com o packages/distinst/alpendre.patch)
+# num container Ubuntu 26.04, assina e publica no repositório APT do Alpendre, na pasta do Pop.
 # Para rodar: aba Actions > Publicar distinst > Run workflow.
-# Lembrete: as máquinas e a ISO só pegam o distinst novo se a versão subir (DOORS_REV em
+# Lembrete: as máquinas e a ISO só pegam o distinst novo se a versão subir (ALPENDRE_REV em
 # packages/distinst/fonte.env).
 name: Publicar distinst
 
@@ -23,7 +23,7 @@ jobs:
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
       - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
         with:
-          repository: 1tbps/doors-componentes
+          repository: 1tbps/alpendre-componentes
           path: componentes
 
       - name: Compilar o distinst (Ubuntu 26.04)
@@ -42,28 +42,28 @@ jobs:
 
       - name: Chaves
         env:
-          CHAVE: ${{ secrets.DOORS_APT_CHAVE }}
-          DEPLOY: ${{ secrets.DOORS_APT_DEPLOY_KEY }}
+          CHAVE: ${{ secrets.ALPENDRE_APT_CHAVE }}
+          DEPLOY: ${{ secrets.ALPENDRE_APT_DEPLOY_KEY }}
         run: |
-          K=$RUNNER_TEMP/doors-chaves; mkdir -m 700 -p "$K/gnupg"; export GNUPGHOME=$K/gnupg
+          K=$RUNNER_TEMP/alpendre-chaves; mkdir -m 700 -p "$K/gnupg"; export GNUPGHOME=$K/gnupg
           printf '%s\n' "$CHAVE" | gpg --batch --quiet --import
           gpg --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}' > "$K/impressao-digital"
-          gpg --armor --export "$(cat "$K/impressao-digital")" > "$K/doors-archive-keyring.asc"
+          gpg --armor --export "$(cat "$K/impressao-digital")" > "$K/alpendre-archive-keyring.asc"
           echo "Chave: $(cat "$K/impressao-digital")"
           mkdir -m 700 -p ~/.ssh
-          printf '%s\n' "$DEPLOY" > ~/.ssh/doors_apt; chmod 600 ~/.ssh/doors_apt
+          printf '%s\n' "$DEPLOY" > ~/.ssh/alpendre_apt; chmod 600 ~/.ssh/alpendre_apt
           ssh-keyscan -t ed25519 github.com >> ~/.ssh/known_hosts 2>/dev/null
-          echo "DOORS_CHAVES=$K" >> "$GITHUB_ENV"
-          git config --global user.name "Doors OS (Actions)"
-          git config --global user.email "noreply@doors-os.invalid"
+          echo "ALPENDRE_CHAVES=$K" >> "$GITHUB_ENV"
+          git config --global user.name "Alpendre OS (Actions)"
+          git config --global user.email "noreply@alpendre-os.invalid"
 
       - name: Publicar
         env:
-          GIT_SSH_COMMAND: ssh -i ~/.ssh/doors_apt -o IdentitiesOnly=yes
-          DOORS_APT_GIT: git@github.com:1tbps/doors-os-apt.git
-          DOORS_APT_CLONE: ${{ runner.temp }}/apt
+          GIT_SSH_COMMAND: ssh -i ~/.ssh/alpendre_apt -o IdentitiesOnly=yes
+          ALPENDRE_APT_GIT: git@github.com:1tbps/alpendre-os-apt.git
+          ALPENDRE_APT_CLONE: ${{ runner.temp }}/apt
         run: componentes/scripts/apt-publicar.sh componentes/destinos/pop-26.04.env "$RUNNER_TEMP/debs" --da-distribuicao
 
       - name: Apagar as chaves
         if: always()
-        run: rm -rf "$RUNNER_TEMP/doors-chaves" ~/.ssh/doors_apt
+        run: rm -rf "$RUNNER_TEMP/alpendre-chaves" ~/.ssh/alpendre_apt

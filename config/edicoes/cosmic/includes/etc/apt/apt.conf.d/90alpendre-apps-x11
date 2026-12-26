@@ -1,0 +1,2 @@
+// Alpendre OS: Chrome, app do Claude e outros feitos com o Chrome abrem no modo X11 (ç no COSMIC)
+DPkg::Post-Invoke { "if [ -x /usr/lib/alpendre/apps-x11 ]; then /usr/lib/alpendre/apps-x11 || true; fi"; };

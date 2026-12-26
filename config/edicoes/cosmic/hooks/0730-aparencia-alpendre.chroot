@@ -1,0 +1,47 @@
+#!/bin/sh
+# Aparência do Alpendre no COSMIC (pedido do Fernando, 17/12/2026):
+# - Temas: só "Alpendre Escuro" e "Alpendre Claro" em Área de trabalho > Aparência. Eles ficam em
+#   /usr/local/share/cosmic (config/edicoes/cosmic/includes, gerados por branding/tema-cosmic):
+#   as Configurações leem os temas da primeira pasta de dados que tiver algum, e a
+#   /usr/local/share vem antes da /usr/share, então os do Pop (cosmic-theme-bundles, que o
+#   cosmic-settings exige) somem da lista. Lá também fica o tema padrão de quem entra pela
+#   primeira vez (com.system76.CosmicTheme.Dark/Light), com o destaque azul #2f86cf.
+# - Programas GTK3 e GTK4: com.system76.CosmicTk/v1/apply_theme_global = true (o "Aplicar este
+#   tema aos aplicativos GNOME" da Aparência) já ligado. O COSMIC usa o adw-gtk3 e escreve as
+#   cores do tema (as do Alpendre) em ~/.config/gtk-4.0/cosmic, no lugar do "Pop-dark" do
+#   cosmic-session, que não está instalado (o pop-gtk-theme vem com o pop-default-settings).
+# - Plano de fundo: a lista mostra a /usr/share/backgrounds. Entram os papéis de parede do
+#   Alpendre (atalhos para o alpendre-papeis-de-parede) e saem os do Pop.
+# - Dock: Chrome no lugar do Firefox e sem o botão "Áreas de trabalho". Os arquivos do
+#   COSMIC ficam desviados (dpkg-divert), então as atualizações do Pop não os trazem de volta.
+set -e
+
+# papéis de parede do Alpendre no Plano de fundo (um por papel de parede: o maior)
+mkdir -p /usr/share/backgrounds/alpendre
+for d in /usr/share/wallpapers/Alpendre*/contents/images; do
+  [ -d "$d" ] || continue
+  img=$(ls -S "$d"/* | head -1)
+  nome=$(basename "$(dirname "$(dirname "$d")")")
+  ln -sf "$img" "/usr/share/backgrounds/alpendre/$nome.${img##*.}"
+done
+# sem os papéis de parede do Pop, nem agora nem nas atualizações
+rm -rf /usr/share/backgrounds/cosmic
+cat > /etc/dpkg/dpkg.cfg.d/alpendre-sem-papeis-de-parede-do-pop <<'C'
+# Alpendre OS: os papéis de parede dos temas do Pop (cosmic-theme-bundles) não entram
+path-exclude=/usr/share/backgrounds/cosmic/*
+C
+
+# troca um arquivo padrão do COSMIC pela versão do Alpendre (o original fica em .pop)
+desviar() {  # desviar <arquivo> <comando sed>
+  [ -f "$1" ] || [ -f "$1.pop" ] || { echo "AVISO: $1 não existe" >&2; return 0; }
+  [ -f "$1.pop" ] || dpkg-divert --package alpendre-os --add --rename --divert "$1.pop" "$1" >/dev/null
+  sed -e "$2" "$1.pop" > "$1"
+}
+d=/usr/share/cosmic/com.system76.CosmicAppList/v1/favorites
+desviar "$d" 's/"firefox"/"google-chrome"/'
+[ -e /usr/share/applications/com.system76.CosmicEdit.desktop ] || sed -i '/"com.system76.CosmicEdit"/d' "$d"
+for f in plugins_center plugins_wings; do
+  desviar /usr/share/cosmic/com.system76.CosmicPanel.Dock/v1/$f \
+    's/"com.system76.CosmicPanelWorkspacesButton", *//; s/, *"com.system76.CosmicPanelWorkspacesButton"//; s/"com.system76.CosmicPanelWorkspacesButton"//'
+done
+cat /usr/share/cosmic/com.system76.CosmicAppList/v1/favorites

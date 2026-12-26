@@ -1,0 +1,496 @@
+diff --git a/debian/90pop-installer/pop-installer.sh b/debian/90pop-installer/pop-installer.sh
+index fd0cb44..6895220 100755
+--- a/debian/90pop-installer/pop-installer.sh
++++ b/debian/90pop-installer/pop-installer.sh
+@@ -4,9 +4,11 @@ USERNAME=$(getarg username)
+ APP=io.elementary.installer
+ 
+ # Create live user account
+-chroot ${NEWROOT} useradd -m -c ${USERNAME} -G adm,sudo,video -s /bin/bash ${USERNAME}
++# Alpendre OS: nome exibido "Alpendre OS" (o do Pop é o próprio usuário)
++chroot ${NEWROOT} useradd -m -c "Alpendre OS" -G adm,sudo,video -s /bin/bash ${USERNAME}
+ chroot ${NEWROOT} passwd -d ${USERNAME} >/dev/null 2>&1
+-chroot ${NEWROOT} sh -c "echo $USERNAME:pop-os | chpasswd -c SHA512"
++# Alpendre OS: senha temporária da sessão ao vivo "alpendreos", no lugar de "pop-os"
++chroot ${NEWROOT} sh -c "echo $USERNAME:alpendreos | chpasswd -c SHA512"
+ 
+ # Install autostart desktop file
+ AUTOSTART_DIR="/home/$USERNAME/.config/autostart"
+diff --git a/meson_options.txt b/meson_options.txt
+index fefae3b..bf6b61f 100644
+--- a/meson_options.txt
++++ b/meson_options.txt
+@@ -1,2 +1,2 @@
+ option('supported_languages', type : 'string', value : 'aa;ab;ae;af;ak;am;an;ar;as;ast;av;ay;az;ba;be;bg;bh;bi;bm;bn;bo;br;bs;ca;ce;ch;ckb;co;cr;cs;cu;cv;cy;da;de;de_CH;de_DE;dv;dz;ee;el;en;en_US;en_AU;en_CA;en_GB;eo;es;et;eu;fa;ff;fi;fj;fo;fr;fr_BE;fr_CA;fr_FR;fy;ga;gd;gl;gn;gu;gv;ha;he;hi;ho;hr;ht;hu;hy;hz;ia;id;ie;ig;ii;ik;io;is;it;iu;ja;jv;ka;kab;kg;ki;kj;kk;kl;km;kn;ko;kr;ks;ku;kv;kw;ky;la;lb;lg;li;ln;lo;lt;lu;lv;mg;mh;mi;mk;ml;mn;mo;mr;ms;mt;my;na;nb;nd;ne;ng;nl;nn;no;nr;nv;ny;oc;oj;om;or;os;pa;pi;pl;ps;pt;pt_PT;pt_BR;qu;rm;rn;ro;ru;rue;rw;sa;sc;sd;se;sg;si;sk;sl;sm;sma;sn;so;sq;sr;ss;st;su;sv;sw;szl;ta;te;tg;th;ti;tk;tl;tn;to;tr;ts;tt;tw;ty;udm;ug;uk;ur;uz;ve;vi;vo;wa;wo;xh;yi;yo;za;zh;zh_CN;zh_HK;zh_TW;zu', description : 'The list of supported languages')
+-option('preferred_languages', type : 'string', value : 'en;zh;es;fr;pt;ru;de', description : 'A prioritized list of languages')
++option('preferred_languages', type : 'string', value : 'pt;en;es;fr;de;it;zh;ru', description : 'A prioritized list of languages')
+diff --git a/src/Helpers/LocaleHelper.vala b/src/Helpers/LocaleHelper.vala
+index 9e3d5dc..96ed98b 100644
+--- a/src/Helpers/LocaleHelper.vala
++++ b/src/Helpers/LocaleHelper.vala
+@@ -80,6 +80,11 @@
+     }
+ 
+     public static string? get_main_country (string lang_prefix) {
++        // Alpendre OS: o português abre com o Brasil escolhido (e o teclado brasileiro em seguida)
++        if (lang_prefix == "pt") {
++            return "BR";
++        }
++
+         uint8[]? main = Distinst.locale_get_main_country (lang_prefix);
+         if (main != null) {
+             return Utils.string_from_utf8 (main);
+diff --git a/src/Helpers/LogHelper.vala b/src/Helpers/LogHelper.vala
+index 814ff99..e0a7b29 100644
+--- a/src/Helpers/LogHelper.vala
++++ b/src/Helpers/LogHelper.vala
+@@ -36,6 +36,9 @@ static string level_name (Distinst.LogLevel level) {
+ public class LogHelper : GLib.Object {
+     public Gtk.TextBuffer buffer { public get; construct; }
+ 
++    // Alpendre OS: cada mensagem do distinst, para a barra dizer qual opcional está instalando
++    public signal void mensagem (string texto);
++
+     private static LogHelper _instance;
+     public static unowned LogHelper get_default () {
+         if (_instance == null) {
+@@ -61,6 +64,7 @@ public class LogHelper : GLib.Object {
+             buffer.get_end_iter (out end_iter);
+             string new_line = "\n" + level_name (level) + ": " + message;
+             buffer.insert (ref end_iter, new_line, new_line.length);
++            mensagem (message);
+             return GLib.Source.REMOVE;
+         });
+     }
+diff --git a/src/MainWindow.vala b/src/MainWindow.vala
+index 19c9eda..e24e5dc 100644
+--- a/src/MainWindow.vala
++++ b/src/MainWindow.vala
+@@ -21,6 +21,7 @@ public class Installer.MainWindow : Gtk.Dialog {
+     private bool check_ignored = false;
+     private DiskView disk_view;
+     private EncryptView encrypt_view;
++    private OpcionaisView? opcionais_view = null;
+     private ErrorView error_view;
+     private Installer.CheckView check_view;
+     private KeyboardLayoutView keyboard_layout_view;
+@@ -672,7 +673,7 @@ public class Installer.MainWindow : Gtk.Dialog {
+                 unowned Configuration config = Configuration.get_default ();
+                 config.luks = (owned) partitioning_view.luks;
+                 config.mounts = (owned) partitioning_view.mounts;
+-                load_user_view (partitioning_view, load_try_install_view, load_progress_view);
++                load_user_view (partitioning_view, load_try_install_view, () => load_opcionais_view (user_view));
+             });
+ 
+             stack.add (partitioning_view);
+@@ -687,7 +688,7 @@ public class Installer.MainWindow : Gtk.Dialog {
+             encrypt_view = new EncryptView ();
+             encrypt_view.previous_view = disk_view;
+             stack.add (encrypt_view);
+-            encrypt_view.next_step.connect (() => load_progress_view ());
++            encrypt_view.next_step.connect (() => load_opcionais_view (encrypt_view));
+         }
+ 
+         if (Configuration.get_default ().password != null) {
+@@ -700,6 +701,27 @@ public class Installer.MainWindow : Gtk.Dialog {
+         encrypt_view.reset ();
+     }
+ 
++    /** Alpendre OS: programas opcionais, a última escolha antes de instalar. */
++    private void load_opcionais_view (Gtk.Widget prev_view) {
++        if (opcionais_view == null) {
++            opcionais_view = new OpcionaisView ();
++            opcionais_view.next_step.connect (() => load_progress_view ());
++            opcionais_view.cancel.connect (() => {
++                stack.visible_child = opcionais_view.previous_view;
++            });
++            stack.add (opcionais_view);
++        }
++
++        if (!opcionais_view.tem_opcionais) {
++            load_progress_view ();
++            return;
++        }
++
++        opcionais_view.previous_view = prev_view;
++        stack.visible_child = opcionais_view;
++        opcionais_view.reset ();
++    }
++
+     private void load_progress_view () {
+         check_ignored = true;
+ 
+diff --git a/src/Views/EncryptView.vala b/src/Views/EncryptView.vala
+index 10d3e4c..2ccffa6 100644
+--- a/src/Views/EncryptView.vala
++++ b/src/Views/EncryptView.vala
+@@ -80,7 +80,7 @@ public class EncryptView : AbstractInstallerView {
+             xalign = 0
+         };
+ 
+-        reuse_password = new Gtk.CheckButton.with_label("Encryption password is the same as user account password.") {
++        reuse_password = new Gtk.CheckButton.with_label(_("Encryption password is the same as user account password.")) {
+             margin_top = 36
+         };
+ 
+@@ -239,6 +239,12 @@ public class EncryptView : AbstractInstallerView {
+             confirm_entry.sensitive = true;
+ 
+             var pwquality = new PasswordQuality.Settings ();
++            // Alpendre OS: as mesmas regras do Calamares do Alpendre Ubuntu e Debian, só como aviso; sem a
++            // conferência no dicionário (o cracklib-runtime não vem no sistema e só tem inglês: sem ele,
++            // toda senha mostrava "erro ao ler o dicionário")
++            foreach (unowned string opcao in new string[] { "dictcheck=0", "minlen=8", "maxrepeat=3", "maxsequence=3", "badwords=alpendre" }) {
++                pwquality.set_option (opcao);
++            }
+             void* error;
+             var quality = pwquality.check (pw_entry.text, null, null, out error);
+ 
+diff --git a/src/Views/LanguageView.vala b/src/Views/LanguageView.vala
+index feebeba..828a749 100644
+--- a/src/Views/LanguageView.vala
++++ b/src/Views/LanguageView.vala
+@@ -152,6 +152,9 @@ public class Installer.LanguageView : AbstractInstallerView {
+                 if (crow != null) {
+                     string country = ((CountryRow) crow).country_entry.code;
+                     configuration.country = country;
++                    // Alpendre OS: a tradução do país escolhido (pt_BR) vem antes da do idioma sozinho
++                    // (pt, a de Portugal, incompleta), em vez de LANGUAGE=pt
++                    Environment.set_variable ("LANGUAGE", "%s_%s:%s".printf (lang, country, lang), true);
+                 } else if (lang_entry.countries.length == 0) {
+                     configuration.country = null;
+                 } else {
+@@ -299,6 +302,11 @@ public class Installer.LanguageView : AbstractInstallerView {
+             var label = new Gtk.Label (lang_entry.name);
+             label.get_style_context ().add_class ("h3");
+             label.xalign = 0;
++            // Alpendre: nome comprido (país ou idioma) termina em "…" em vez de alargar a lista,
++            // que empurrava a lista e o botão Selecionar para fora da janela
++            label.ellipsize = Pango.EllipsizeMode.END;
++            label.max_width_chars = 22;
++            label.tooltip_text = lang_entry.name;
+ 
+             var grid = new Gtk.Grid ();
+             grid.column_spacing = 6;
+@@ -341,6 +349,11 @@ public class Installer.LanguageView : AbstractInstallerView {
+             var label = new Gtk.Label (country_entry.name);
+             label.get_style_context ().add_class ("h3");
+             label.xalign = 0;
++            // Alpendre: nome comprido (país ou idioma) termina em "…" em vez de alargar a lista,
++            // que empurrava a lista e o botão Selecionar para fora da janela
++            label.ellipsize = Pango.EllipsizeMode.END;
++            label.max_width_chars = 22;
++            label.tooltip_text = country_entry.name;
+ 
+             var grid = new Gtk.Grid ();
+             grid.column_spacing = 6;
+diff --git a/src/Views/OpcionaisView.vala b/src/Views/OpcionaisView.vala
+new file mode 100644
+index 0000000..754750a
+--- /dev/null
++++ b/src/Views/OpcionaisView.vala
+@@ -0,0 +1,140 @@
++// Alpendre OS: tela "Programas opcionais", com as mesmas escolhas da tela "Opcionais" do Calamares do
++// Alpendre Ubuntu e Debian. A lista vem de /usr/lib/alpendre/opcionais, o mesmo programa que instala.
++// Aqui só se escolhe: quem instala é o distinst do Alpendre, dentro do sistema novo, que lê as
++// escolhas do arquivo ESCOLHAS.
++// SPDX-License-Identifier: GPL-3.0-or-later
++
++public class OpcionaisView : AbstractInstallerView {
++    public signal void next_step ();
++
++    private const string PROGRAMA = "/usr/lib/alpendre/opcionais";
++    private const string ESCOLHAS = "/run/alpendre-opcionais";
++
++    private class Opcional {
++        public string id;
++        public bool ja_vem;
++        public Gtk.CheckButton caixa;
++    }
++
++    private GenericArray<Opcional> opcionais;
++    private Gtk.Button next_button;
++
++    /** Falso se não há o que oferecer (ex.: o programa dos opcionais não está na ISO). */
++    public bool tem_opcionais { get { return opcionais.length > 0; } }
++
++    public OpcionaisView () {
++        Object (
++            cancellable: true,
++            title: _("Optional Programs"),
++            artwork: "opcionais"
++        );
++    }
++
++    construct {
++        opcionais = new GenericArray<Opcional> ();
++
++        var lista = new Gtk.Box (Gtk.Orientation.VERTICAL, 12) {
++            margin = 6
++        };
++        carregar (lista);
++
++        var explicacao = new Gtk.Label (_("What you select is downloaded and installed now, over the internet. You can also install it later, from \"Programas opcionais\" in the menu.")) {
++            hexpand = true,
++            max_width_chars = 52,
++            wrap = true,
++            xalign = 0
++        };
++
++        var rolagem = new Gtk.ScrolledWindow (null, null) {
++            hscrollbar_policy = Gtk.PolicyType.NEVER,
++            overlay_scrolling = false,
++            vexpand = true
++        };
++        rolagem.add (lista);
++
++        var conteudo = new Gtk.Box (Gtk.Orientation.VERTICAL, 12);
++        conteudo.add (explicacao);
++        conteudo.add (rolagem);
++        content_area.attach (conteudo, 1, 0, 1, 2);
++
++        cancel_button.label = _("Back");
++
++        next_button = new Gtk.Button.with_label (_("Install")) {
++            can_default = true
++        };
++        next_button.get_style_context ().add_class (Gtk.STYLE_CLASS_SUGGESTED_ACTION);
++        next_button.clicked.connect (() => {
++            guardar ();
++            next_step ();
++        });
++        action_area.add (next_button);
++
++        show_all ();
++    }
++
++    public void reset () {
++        next_button.grab_focus ();
++        next_button.has_default = true;
++    }
++
++    /** Uma caixa de marcar por opcional; os que já vêm no sistema aparecem marcados. */
++    private void carregar (Gtk.Box lista) {
++        string saida;
++        try {
++            Process.spawn_sync (null, { PROGRAMA, "listar" }, null, 0, null, out saida, null, null);
++        } catch (Error e) {
++            warning ("Alpendre: não deu para ler os opcionais: %s", e.message);
++            return;
++        }
++
++        foreach (unowned string linha in saida.split ("\n")) {
++            // ID, nome, descrição e "sim" se já vem no sistema
++            string[] campos = linha.split ("\t");
++            if (campos.length != 4) {
++                continue;
++            }
++
++            var texto = new Gtk.Label (null) {
++                margin_start = 6,
++                wrap = true,
++                max_width_chars = 46,
++                xalign = 0
++            };
++            texto.set_markup ("<b>%s</b>\n<small>%s</small>".printf (
++                Markup.escape_text (campos[1]), Markup.escape_text (campos[2])));
++
++            var opcional = new Opcional ();
++            opcional.id = campos[0];
++            opcional.ja_vem = campos[3] == "sim";
++            opcional.caixa = new Gtk.CheckButton () {
++                active = opcional.ja_vem
++            };
++            opcional.caixa.add (texto);
++            opcionais.add (opcional);
++            lista.add (opcional.caixa);
++        }
++    }
++
++    /** Grava uma linha "instalar ID" ou "remover ID" para cada escolha. */
++    private void guardar () {
++        var linhas = new StringBuilder ();
++        opcionais.foreach ((o) => {
++            if (o.caixa.active && !o.ja_vem) {
++                linhas.append ("instalar %s\n".printf (o.id));
++            } else if (!o.caixa.active && o.ja_vem) {
++                linhas.append ("remover %s\n".printf (o.id));
++            }
++        });
++
++        if (Installer.App.test_mode) {
++            stderr.printf ("Alpendre: opcionais escolhidos:\n%s", linhas.str);
++            return;
++        }
++
++        try {
++            FileUtils.set_contents (ESCOLHAS, linhas.str);
++        } catch (Error e) {
++            warning ("Alpendre: não deu para gravar os opcionais escolhidos: %s", e.message);
++        }
++    }
++}
+diff --git a/src/Views/ProgressView.vala b/src/Views/ProgressView.vala
+index 6e18d12..b06e74e 100644
+--- a/src/Views/ProgressView.vala
++++ b/src/Views/ProgressView.vala
+@@ -35,7 +35,11 @@ public class ProgressView : AbstractInstallerView {
+ 
+         terminal = new Terminal (LogHelper.get_default ().buffer);
+ 
+-        var artwork = new Gtk.Grid ();
++        // Alpendre OS: o céu girando de verdade atrás da ilha (AlpendreCeu); sem as imagens, o desenho do CSS
++        Gtk.Widget artwork = AlpendreCeu.criar ();
++        if (artwork == null) {
++            artwork = new Gtk.Grid ();
++        }
+         artwork.get_style_context ().add_class ("progress");
+         artwork.get_style_context ().add_class ("artwork");
+         artwork.vexpand = true;
+@@ -67,9 +71,26 @@ public class ProgressView : AbstractInstallerView {
+                 : (Gtk.Widget) artwork;
+         });
+ 
++        LogHelper.get_default ().mensagem.connect (mostrar_opcional);
++
+         show_all ();
+     }
+ 
++    /** Alpendre OS: "passo:N:TOTAL:NOME", do /usr/lib/alpendre/opcionais, vira "Instalando NOME (N de TOTAL)". */
++    private void mostrar_opcional (string texto) {
++        int inicio = texto.index_of ("passo:");
++        if (inicio < 0) {
++            return;
++        }
++
++        string[] campos = texto.substring (inicio).split (":", 4);
++        if (campos.length == 4) {
++            progressbar_label.label = campos[1] == "0"
++                ? campos[3] + "..."
++                : _("Installing %s (%s of %s)").printf (campos[3], campos[1], campos[2]);
++        }
++    }
++
+     public string get_log () {
+         return terminal.log;
+     }
+@@ -346,3 +367,77 @@ public class ProgressView : AbstractInstallerView {
+         };
+     }
+ }
++
++/* Alpendre OS: desenho do passo "Instalando". O céu (ceu.jpg) gira atrás da ilha e do anel (frente.png),
++ * uma volta por minuto, desenhado a cada quadro da tela. No lugar dos quadros prontos trocados pelo
++ * CSS, que o GTK 3 funde um no outro: o céu ficava duplicado e andava aos saltos. */
++public class AlpendreCeu : Gtk.DrawingArea {
++    private const string PASTA = "/usr/share/alpendre/instalador/instalando/";
++    private const int SEGUNDOS_POR_VOLTA = 60;
++    private const double RAIO_CEU = 0.456;      // raio do céu, em fração do lado da frente.png
++
++    private Cairo.ImageSurface ceu;
++    private Cairo.ImageSurface frente;
++    private double angulo = 0.0;
++
++    public static AlpendreCeu? criar () {
++        try {
++            var ceu = new Gdk.Pixbuf.from_file (PASTA + "ceu.jpg");
++            var frente = new Gdk.Pixbuf.from_file (PASTA + "frente.png");
++            return new AlpendreCeu (ceu, frente);
++        } catch (Error e) {
++            warning ("céu do Alpendre: %s", e.message);
++            return null;
++        }
++    }
++
++    private AlpendreCeu (Gdk.Pixbuf ceu, Gdk.Pixbuf frente) {
++        this.ceu = superficie (ceu);
++        this.frente = superficie (frente);
++        add_tick_callback ((widget, relogio) => {
++            // em microssegundos inteiros: o "%" com double vira fmod(), da libm, que o instalador não liga
++            int64 volta = (int64) SEGUNDOS_POR_VOLTA * 1000000;
++            angulo = 2 * Math.PI * (double) (relogio.get_frame_time () % volta) / (double) volta;
++            queue_draw ();
++            return Source.CONTINUE;
++        });
++    }
++
++    private static Cairo.ImageSurface superficie (Gdk.Pixbuf pixbuf) {
++        var s = new Cairo.ImageSurface (Cairo.Format.ARGB32, pixbuf.width, pixbuf.height);
++        var cr = new Cairo.Context (s);
++        Gdk.cairo_set_source_pixbuf (cr, pixbuf, 0, 0);
++        cr.paint ();
++        return s;
++    }
++
++    public override bool draw (Cairo.Context cr) {
++        double w = get_allocated_width (), h = get_allocated_height ();
++        double lado = frente.get_width ();
++        double escala = double.min (w, h) / lado;
++        if (escala <= 0) {
++            return false;
++        }
++
++        cr.save ();
++        cr.translate (w / 2, h / 2);
++        cr.scale (escala, escala);
++
++        // céu: recortado no círculo e girado em volta do centro
++        cr.save ();
++        cr.arc (0, 0, RAIO_CEU * lado, 0, 2 * Math.PI);
++        cr.clip ();
++        cr.rotate (angulo);
++        cr.set_source_surface (ceu, -ceu.get_width () / 2.0, -ceu.get_height () / 2.0);
++        cr.get_source ().set_filter (Cairo.Filter.BILINEAR);
++        cr.paint ();
++        cr.restore ();
++
++        // ilha e anel, parados por cima
++        cr.set_source_surface (frente, -lado / 2, -lado / 2);
++        cr.get_source ().set_filter (Cairo.Filter.GOOD);
++        cr.paint ();
++        cr.restore ();
++        return false;
++    }
++}
+diff --git a/src/Views/User.vala b/src/Views/User.vala
+index df413a6..b079f1f 100644
+--- a/src/Views/User.vala
++++ b/src/Views/User.vala
+@@ -150,6 +150,12 @@ public class UserView : AbstractInstallerView {
+             confirm_entry.sensitive = true;
+ 
+             var pwquality = new PasswordQuality.Settings ();
++            // Alpendre OS: as mesmas regras do Calamares do Alpendre Ubuntu e Debian, só como aviso; sem a
++            // conferência no dicionário (o cracklib-runtime não vem no sistema e só tem inglês: sem ele,
++            // toda senha mostrava "erro ao ler o dicionário")
++            foreach (unowned string opcao in new string[] { "dictcheck=0", "minlen=8", "maxrepeat=3", "maxsequence=3", "badwords=alpendre" }) {
++                pwquality.set_option (opcao);
++            }
+             void* error;
+             var quality = pwquality.check (pw_entry.text, null, null, out error);
+ 
+diff --git a/src/Widgets/DecryptMenu.vala b/src/Widgets/DecryptMenu.vala
+index 292a837..53ece1c 100644
+--- a/src/Widgets/DecryptMenu.vala
++++ b/src/Widgets/DecryptMenu.vala
+@@ -158,7 +158,7 @@ public class Installer.DecryptMenu: Gtk.Popover {
+         image.valign = Gtk.Align.START;
+         image.width_request = 60;
+ 
+-        var primary_label = new Gtk.Label ("Decryption Error");
++        var primary_label = new Gtk.Label (_("Decryption Error"));
+         primary_label.halign = Gtk.Align.START;
+         primary_label.valign = Gtk.Align.END;
+         primary_label.get_style_context ().add_class (Granite.STYLE_CLASS_PRIMARY_LABEL);
+diff --git a/src/meson.build b/src/meson.build
+index 472c8a6..f4dec63 100644
+--- a/src/meson.build
++++ b/src/meson.build
+@@ -23,6 +23,7 @@ vala_files = [
+     'Views/ErrorView.vala',
+     'Views/KeyboardLayoutView.vala',
+     'Views/LanguageView.vala',
++    'Views/OpcionaisView.vala',
+     'Views/OptionsView.vala',
+     'Views/PartitioningView.vala',
+     'Views/ProgressView.vala',

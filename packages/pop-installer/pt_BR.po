@@ -5,7 +5,7 @@ msgstr ""
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-17 14:23+0000\n"
 "PO-Revision-Date: 2018-04-11 16:12+0000\n"
-"Last-Translator: Doors OS Project <noreply@doors-os.invalid>\n"
+"Last-Translator: Alpendre OS Project <noreply@alpendre-os.invalid>\n"
 "Language-Team: Portuguese (Brazil) <https://weblate.elementary.io/projects/installer/installer/pt_BR/>\n"
 "Language: pt_BR\n"
 "MIME-Version: 1.0\n"
@@ -474,7 +474,7 @@ msgstr "Escolher outra partição"
 #: src/Views/RefreshNotFound.vala:45
 msgid "Pop!_OS was not found and Refresh Install is unavailable."
 msgstr ""
-"O Doors OS não foi encontrado, então não dá para reinstalar mantendo os "
+"O Alpendre OS não foi encontrado, então não dá para reinstalar mantendo os "
 "arquivos."
 
 #: src/Views/RefreshNotFound.vala:57 src/Views/RefreshView.vala:43
@@ -818,7 +818,7 @@ msgstr "Erro ao descriptografar"
 #~ msgid "'%s' is unknown."
 #~ msgstr "'%s' é desconhecido."
 
-# Doors OS: tela "Programas opcionais" (src/Views/OpcionaisView.vala)
+# Alpendre OS: tela "Programas opcionais" (src/Views/OpcionaisView.vala)
 msgid "Optional Programs"
 msgstr "Programas opcionais"
 

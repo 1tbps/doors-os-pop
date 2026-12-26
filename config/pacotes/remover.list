@@ -1,4 +1,4 @@
-# Nunca no Doors
+# Nunca no Alpendre
 snapd
 kate
 kwrite
@@ -9,7 +9,7 @@ totem
 mpv
 celluloid
 skanpage
-# Do Pop, mas não no Doors: papéis de parede (os do Doors no lugar), sessão GNOME do instalador,
+# Do Pop, mas não no Alpendre: papéis de parede (os do Alpendre no lugar), sessão GNOME do instalador,
 # kernel da System76 (sem assinatura da Canonical: não dá boot com Secure Boot)
 cosmic-wallpapers
 pop-wallpapers

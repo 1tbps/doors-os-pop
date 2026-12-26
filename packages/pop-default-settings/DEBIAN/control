@@ -1,12 +1,12 @@
 Package: pop-default-settings
 Version: @VERSION@
 Architecture: all
-Maintainer: Doors OS Project <noreply@doors-os.invalid>
+Maintainer: Alpendre OS Project <noreply@alpendre-os.invalid>
 Section: metapackages
 Priority: optional
-Homepage: https://github.com/1tbps/doors-os-pop
-Description: pacote vazio no lugar do pop-default-settings (Doors OS)
+Homepage: https://github.com/1tbps/alpendre-os-pop
+Description: pacote vazio no lugar do pop-default-settings (Alpendre OS)
  O pop-default-settings do Pop!_OS troca o nome do sistema e as fontes, e por isso
- o Doors OS o bloqueia. O Pop o marca como essencial, e o apt parava no
+ o Alpendre OS o bloqueia. O Pop o marca como essencial, e o apt parava no
  "full-upgrade" por não poder instalá-lo. Este pacote, sem nenhum ajuste, ocupa o
  lugar dele.

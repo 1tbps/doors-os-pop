@@ -1,31 +1,31 @@
 #!/usr/bin/env bash
-# Gera a ISO do Doors OS base Pop!_OS (Ubuntu 26.04 + repositório do Pop). Roda DENTRO do container de build
+# Gera a ISO do Alpendre OS base Pop!_OS (Ubuntu 26.04 + repositório do Pop). Roda DENTRO do container de build
 # (scripts/builder.sh no Mac, ou o GitHub Actions). Só UEFI. O sistema instalado usa systemd-boot (como o
 # Pop), então dá boot só com o Secure Boot desligado; o pendrive (GRUB e shim) abre com ele ligado ou não.
 #
 #   scripts/build.sh [edição]   edição = uma pasta de config/edicoes (padrão: cosmic)
 #
 # O que é comum a todas as edições fica em config/pacotes, config/includes e config/hooks;
-# o de cada área de trabalho, em config/edicoes/<edição> (pacotes.list, doors.list,
-# doors-se-houver.list, includes/ e hooks/, todos opcionais, e edicao.env).
+# o de cada área de trabalho, em config/edicoes/<edição> (pacotes.list, alpendre.list,
+# alpendre-se-houver.list, includes/ e hooks/, todos opcionais, e edicao.env).
 #
-#   /doors/repo   este repositório
-#   /doors/build  pasta de trabalho (apagada a cada build)
-#   /doors/isos   onde a ISO fica pronta
+#   /alpendre/repo   este repositório
+#   /alpendre/build  pasta de trabalho (apagada a cada build)
+#   /alpendre/isos   onde a ISO fica pronta
 set -euo pipefail
-R=${DOORS_REPO:-/doors/repo}; . "$R/config/doors.env"
-EDICAO=${1:-${DOORS_EDICAO:-cosmic}}; E=$R/config/edicoes/$EDICAO
+R=${ALPENDRE_REPO:-/alpendre/repo}; . "$R/config/alpendre.env"
+EDICAO=${1:-${ALPENDRE_EDICAO:-cosmic}}; E=$R/config/edicoes/$EDICAO
 [ -f "$E/edicao.env" ] || { echo "edição desconhecida: $EDICAO (veja config/edicoes)" >&2; exit 1; }
 . "$E/edicao.env"
-W=${DOORS_WORK:-/doors/build}; CH=$W/chroot; IMG=$W/iso; OUT=${DOORS_OUT:-/doors/isos}
-NOME="doors-os-${DOORS_VERSION//\~/-}-$EDICAO-amd64"
-BASE=${DOORS_VERSION%%~*}; DEV=""
-case "$DOORS_VERSION" in *~dev*) DEV=" dev ${DOORS_VERSION##*~dev}" ;; esac
-NOME_BONITO="Doors OS $BASE $DOORS_CODENAME$DEV"        # ex.: Doors OS 26.04 Arco dev 1
-ROTULO="Doors OS $BASE $DOORS_CODENAME"
+W=${ALPENDRE_WORK:-/alpendre/build}; CH=$W/chroot; IMG=$W/iso; OUT=${ALPENDRE_OUT:-/alpendre/isos}
+NOME="alpendre-os-${ALPENDRE_VERSION//\~/-}-$EDICAO-amd64"
+BASE=${ALPENDRE_VERSION%%~*}; DEV=""
+case "$ALPENDRE_VERSION" in *~dev*) DEV=" dev ${ALPENDRE_VERSION##*~dev}" ;; esac
+NOME_BONITO="Alpendre OS $BASE $ALPENDRE_CODENAME$DEV"        # ex.: Alpendre OS 26.04 Arco dev 1
+ROTULO="Alpendre OS $BASE $ALPENDRE_CODENAME"
 # rótulo do volume da ISO: o dracut acha o pendrive por ele (root=live:CDLABEL=...), então sem
 # espaços nem pontos
-CDLABEL="DOORS_OS_${BASE//./}"
+CDLABEL="ALPENDRE_OS_${BASE//./}"
 
 etapa() { echo; echo "=== $(date +%H:%M:%S) $* ==="; }
 no_chroot() { chroot "$CH" /usr/bin/env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 "$@"; }
@@ -60,14 +60,14 @@ Signed-By: /usr/share/keyrings/ubuntu-archive-keyring.gpg
 S
 # sources.list só com um aviso (os repositórios ficam no sources.list.d): o instalador do Pop
 # (distinst) abre esse arquivo no fim da instalação e para com erro se ele não existir
-echo "# Os repositórios do Doors OS ficam em /etc/apt/sources.list.d/" > "$CH/etc/apt/sources.list"
+echo "# Os repositórios do Alpendre OS ficam em /etc/apt/sources.list.d/" > "$CH/etc/apt/sources.list"
 mount --bind /dev "$CH/dev"; mount --bind /dev/pts "$CH/dev/pts"
 mount -t proc proc "$CH/proc"; mount -t sysfs sys "$CH/sys"; mount -t tmpfs tmpfs "$CH/run"
 trap desmontar EXIT
 cp /etc/resolv.conf "$CH/etc/resolv.conf" 2>/dev/null || echo "nameserver 1.1.1.1" > "$CH/etc/resolv.conf"
 # nenhum serviço sobe dentro do chroot durante o build
 printf '#!/bin/sh\nexit 101\n' > "$CH/usr/sbin/policy-rc.d"; chmod +x "$CH/usr/sbin/policy-rc.d"
-echo "doors" > "$CH/etc/hostname"
+echo "alpendre" > "$CH/etc/hostname"
 
 etapa "2. Repositórios do Pop!_OS e extras (Sublime, Chrome, Firefox) e bloqueio do Snap"
 cp -r --preserve=mode,timestamps,links "$R/config/includes/etc/apt/." "$CH/etc/apt/"
@@ -90,7 +90,7 @@ chave https://packages.mozilla.org/apt/repo-signing-key.gpg "$CH/usr/share/keyri
   35BAA0B33E9EB396F59CA838C0BA5CE6DC6315A3
 # Repositório do Pop!_OS (COSMIC, instalador, drivers): a chave só para o primeiro apt update
 # (conferida em 13/12/2026). Depois o pacote pop-keyring, do próprio Pop, assume o mesmo arquivo
-# e o mantém atualizado; por isso o doors-release não leva a chave, só depende do pop-keyring
+# e o mantém atualizado; por isso o alpendre-release não leva a chave, só depende do pop-keyring
 install -m 644 "$R/config/chaves/pop-archive-keyring.gpg" "$CH/usr/share/keyrings/"
 # configuração do kernelstub antes dos pacotes, com o modo ao vivo ligado (como na ISO do Pop): sem
 # ela, o kernelstub roda na instalação do kernel dentro do chroot e para a montagem. O instalador
@@ -99,7 +99,7 @@ mkdir -p "$CH/etc/kernelstub"; cp "$R/config/includes/etc/kernelstub/configurati
 tem=$(gpg --show-keys --with-colons "$CH/usr/share/keyrings/pop-archive-keyring.gpg" | awk -F: '/^fpr/ { print $10; exit }')
 [ "$tem" = 63C46DF0140D738961429F4E204DD8AEC33A7AFF ] || { echo "ERRO: chave do Pop não confere: $tem" >&2; exit 1; }
 sed -e "s|@POP_APT_URL@|$POP_APT_URL|" -e "s|@UBUNTU_SUITE@|$UBUNTU_SUITE|" \
-  "$R/packages/doors-release/raiz/etc/apt/sources.list.d/pop-os-release.sources" > "$CH/etc/apt/sources.list.d/pop-os-release.sources"
+  "$R/packages/alpendre-release/raiz/etc/apt/sources.list.d/pop-os-release.sources" > "$CH/etc/apt/sources.list.d/pop-os-release.sources"
 
 etapa "3. Pacotes"
 no_chroot apt-get update
@@ -112,94 +112,94 @@ done
 no_chroot apt-get autoremove -y --purge
 # o Chrome cria o próprio arquivo de repositório; fica só o nosso
 rm -f "$CH/etc/apt/sources.list.d/google-chrome.list"
-# Identificação do Doors OS (os-release, issue) e repositório de atualizações (chave + doors.sources).
-# Com ele instalado, os componentes do Doors vêm do APT do Doors, como nas máquinas instaladas.
-deb=$("$R/scripts/empacotar-release.sh" "$CH/tmp/doors-debs")
-no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+# Identificação do Alpendre OS (os-release, issue) e repositório de atualizações (chave + alpendre.sources).
+# Com ele instalado, os componentes do Alpendre vêm do APT do Alpendre, como nas máquinas instaladas.
+deb=$("$R/scripts/empacotar-release.sh" "$CH/tmp/alpendre-debs")
+no_chroot dpkg -i "/tmp/alpendre-debs/$(basename "$deb")"
 # pacote vazio no lugar do pop-default-settings, que é bloqueado mas o apt trata como essencial: sem
 # ele o "apt full-upgrade" para com erro (packages/pop-default-settings)
-deb=$("$R/scripts/empacotar-raiz.sh" pop-default-settings "$CH/tmp/doors-debs" 9999+doors1)
-no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
+deb=$("$R/scripts/empacotar-raiz.sh" pop-default-settings "$CH/tmp/alpendre-debs" 9999+alpendre1)
+no_chroot dpkg -i "/tmp/alpendre-debs/$(basename "$deb")"
 no_chroot apt-get update
-# Componentes do Doors (repositório doors-componentes: Digitação, etiqueta, tema, papéis de parede...).
+# Componentes do Alpendre (repositório alpendre-componentes: Digitação, etiqueta, tema, papéis de parede...).
 # Digitação e Corporativo vêm instalados; o instalador remove se a pessoa desmarcar nos Opcionais.
-no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R/config/pacotes/doors.list" "$E/doors.list")
+no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold $(lista "$R/config/pacotes/alpendre.list" "$E/alpendre.list")
 # Componentes da edição que podem ainda não estar publicados para esta versão (na KDE, os
-# doors-kwin-*, que dependem da versão exata do KWin): sem eles a ISO sai, com aviso no log.
-# Para tê-los: Actions > Publicar componentes no doors-componentes, e monte de novo.
-for p in $(lista "$E/doors-se-houver.list"); do
+# alpendre-kwin-*, que dependem da versão exata do KWin): sem eles a ISO sai, com aviso no log.
+# Para tê-los: Actions > Publicar componentes no alpendre-componentes, e monte de novo.
+for p in $(lista "$E/alpendre-se-houver.list"); do
   no_chroot apt-get install -y --no-install-recommends "$p" \
     || echo "AVISO: $p não está publicado para esta versão (ISO sai sem ele)" >&2
 done
-# Para testar componentes ainda não publicados: DOORS_DEBS_EXTRA=<pasta com .deb gerados pelo
-# scripts/empacotar.sh do doors-componentes>. Entram por cima dos do APT.
-if [ -n "${DOORS_DEBS_EXTRA:-}" ]; then
-  mkdir -p "$CH/tmp/doors-extra"; cp "$DOORS_DEBS_EXTRA"/*.deb "$CH/tmp/doors-extra/"
-  no_chroot sh -c 'apt-get install -y --allow-downgrades /tmp/doors-extra/*.deb'
+# Para testar componentes ainda não publicados: ALPENDRE_DEBS_EXTRA=<pasta com .deb gerados pelo
+# scripts/empacotar.sh do alpendre-componentes>. Entram por cima dos do APT.
+if [ -n "${ALPENDRE_DEBS_EXTRA:-}" ]; then
+  mkdir -p "$CH/tmp/alpendre-extra"; cp "$ALPENDRE_DEBS_EXTRA"/*.deb "$CH/tmp/alpendre-extra/"
+  no_chroot sh -c 'apt-get install -y --allow-downgrades /tmp/alpendre-extra/*.deb'
 fi
-# Cópia do Doors Digitação e do Corporativo: quem desmarcar na instalação consegue
+# Cópia do Alpendre Digitação e do Corporativo: quem desmarcar na instalação consegue
 # instalar depois pelo "Programas opcionais", mesmo sem internet.
-mkdir -p "$CH/var/lib/doors/pacotes"
-no_chroot sh -c 'cd /var/lib/doors/pacotes && apt-get download doors-digitacao doors-corporativo'
-for p in doors-digitacao doors-corporativo; do   # a versão de teste, se houver, no lugar da do APT
-  if ls "$CH"/tmp/doors-extra/"$p"_*.deb >/dev/null 2>&1; then
-    rm -f "$CH"/var/lib/doors/pacotes/"$p"_*.deb; cp "$CH"/tmp/doors-extra/"$p"_*.deb "$CH/var/lib/doors/pacotes/"
+mkdir -p "$CH/var/lib/alpendre/pacotes"
+no_chroot sh -c 'cd /var/lib/alpendre/pacotes && apt-get download alpendre-digitacao alpendre-corporativo'
+for p in alpendre-digitacao alpendre-corporativo; do   # a versão de teste, se houver, no lugar da do APT
+  if ls "$CH"/tmp/alpendre-extra/"$p"_*.deb >/dev/null 2>&1; then
+    rm -f "$CH"/var/lib/alpendre/pacotes/"$p"_*.deb; cp "$CH"/tmp/alpendre-extra/"$p"_*.deb "$CH/var/lib/alpendre/pacotes/"
   fi
 done
-rm -rf "$CH/tmp/doors-debs" "$CH/tmp/doors-extra"
+rm -rf "$CH/tmp/alpendre-debs" "$CH/tmp/alpendre-extra"
 
 # Sessão ao vivo com o instalador do Pop. O que entra só aqui sai do sistema instalado: o
-# instalador remove o que estiver no filesystem.manifest-remove. O distinst é o do Doors
-# (APT do Doors, versão +doors: systemd-boot como no Pop; ver packages/distinst).
+# instalador remove o que estiver no filesystem.manifest-remove. O distinst é o do Alpendre
+# (APT do Alpendre, versão +alpendre: systemd-boot como no Pop; ver packages/distinst).
 no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/sistema.lista"
 # x11-xserver-utils: o io.elementary.installer.wrapper chama o xhost para o instalador (root, pelo
 # pkexec) abrir a janela; sem ele, "cannot open display" e o atalho não abre nada
 no_chroot apt-get install -y --no-install-recommends -o Dpkg::Options::=--force-confdef -o Dpkg::Options::=--force-confold \
   distinst pop-installer pop-installer-dracut gparted expect dmsetup x11-xserver-utils
-# shim-signed, grub-efi-amd64-signed, grub2-common e doors-grub-tema: só os arquivos .efi, a fonte e o
+# shim-signed, grub-efi-amd64-signed, grub2-common e alpendre-grub-tema: só os arquivos .efi, a fonte e o
 # tema do GRUB do boot do pendrive (etapa 8); o sistema instalado usa o systemd-boot. Baixados e desempacotados fora do
 # sistema, sem instalar: instalados, entravam no manifest-remove, e o shim-signed é pacote protegido
 # no Ubuntu; o apt-get purge do instalador recusa removê-lo ("pacotes essenciais ... sem
 # --allow-remove-essential") e a instalação parava no fim com "error removing packages" (dev5).
-rm -rf "$CH/tmp/doors-efi" "$W/efi-assinados"; mkdir -p "$CH/tmp/doors-efi" "$W/efi-assinados"
-no_chroot sh -c 'cd /tmp/doors-efi && apt-get download shim-signed grub-efi-amd64-signed grub2-common doors-grub-tema'
-for deb in "$CH"/tmp/doors-efi/*.deb; do dpkg-deb -x "$deb" "$W/efi-assinados"; done
-rm -rf "$CH/tmp/doors-efi"
-# Cores e desenhos do Doors no instalador (packages/doors-instalador-visual): montado aqui, como o
-# doors-release, e só no pendrive (entra no manifest-remove junto com o instalador)
-deb=$("$R/scripts/empacotar-raiz.sh" doors-instalador-visual "$CH/tmp/doors-debs" "$DOORS_VERSION")
-no_chroot dpkg -i "/tmp/doors-debs/$(basename "$deb")"
-rm -rf "$CH/tmp/doors-debs"
+rm -rf "$CH/tmp/alpendre-efi" "$W/efi-assinados"; mkdir -p "$CH/tmp/alpendre-efi" "$W/efi-assinados"
+no_chroot sh -c 'cd /tmp/alpendre-efi && apt-get download shim-signed grub-efi-amd64-signed grub2-common alpendre-grub-tema'
+for deb in "$CH"/tmp/alpendre-efi/*.deb; do dpkg-deb -x "$deb" "$W/efi-assinados"; done
+rm -rf "$CH/tmp/alpendre-efi"
+# Cores e desenhos do Alpendre no instalador (packages/alpendre-instalador-visual): montado aqui, como o
+# alpendre-release, e só no pendrive (entra no manifest-remove junto com o instalador)
+deb=$("$R/scripts/empacotar-raiz.sh" alpendre-instalador-visual "$CH/tmp/alpendre-debs" "$ALPENDRE_VERSION")
+no_chroot dpkg -i "/tmp/alpendre-debs/$(basename "$deb")"
+rm -rf "$CH/tmp/alpendre-debs"
 # (sem "| grep -q": com o pipefail, o grep sai cedo, o dpkg-query morre de SIGPIPE e o teste falha)
 VER_DISTINST=$(no_chroot dpkg-query -W --showformat='${Version}' libdistinst)
 case "$VER_DISTINST" in
-  *+doors*) echo "distinst do Doors: $VER_DISTINST" ;;
-  *) echo "ERRO: o distinst instalado ($VER_DISTINST) não é o do Doors (publique: Actions > Publicar distinst)" >&2; exit 1 ;;
+  *+alpendre*) echo "distinst do Alpendre: $VER_DISTINST" ;;
+  *) echo "ERRO: o distinst instalado ($VER_DISTINST) não é o do Alpendre (publique: Actions > Publicar distinst)" >&2; exit 1 ;;
 esac
 # o distinst tem de ser o da revisão de packages/distinst/fonte.env (ou mais nova): uma antiga
-# instalaria outro carregador de boot (até o doors3, GRUB, que não está mais na ISO)
+# instalaria outro carregador de boot (até o alpendre3, GRUB, que não está mais na ISO)
 . "$R/packages/distinst/fonte.env"
-no_chroot dpkg --compare-versions "$VER_DISTINST" ge "$VERSAO_POP+doors$DOORS_REV" \
-  || { echo "ERRO: o distinst publicado ($VER_DISTINST) é anterior ao +doors$DOORS_REV (publique: Actions > Publicar distinst)" >&2; exit 1; }
-# instalador do Doors (packages/pop-installer: português do Brasil primeiro e tradução completa);
+no_chroot dpkg --compare-versions "$VER_DISTINST" ge "$VERSAO_POP+alpendre$ALPENDRE_REV" \
+  || { echo "ERRO: o distinst publicado ($VER_DISTINST) é anterior ao +alpendre$ALPENDRE_REV (publique: Actions > Publicar distinst)" >&2; exit 1; }
+# instalador do Alpendre (packages/pop-installer: português do Brasil primeiro e tradução completa);
 # sem ele a ISO sai com o do Pop (lista de idiomas em inglês), com aviso
 VER_INSTALADOR=$(no_chroot dpkg-query -W --showformat='${Version}' pop-installer)
 case "$VER_INSTALADOR" in
-  *+doors*) echo "instalador do Doors: $VER_INSTALADOR" ;;
-  *) echo "AVISO: o instalador ($VER_INSTALADOR) é o do Pop, não o do Doors (publique: Actions > Publicar instalador)" >&2 ;;
+  *+alpendre*) echo "instalador do Alpendre: $VER_INSTALADOR" ;;
+  *) echo "AVISO: o instalador ($VER_INSTALADOR) é o do Pop, não o do Alpendre (publique: Actions > Publicar instalador)" >&2 ;;
 esac
-# tela de login do Doors (packages/cosmic-greeter: fundo de reserva do Doors e "Senha:"); sem ela a
+# tela de login do Alpendre (packages/cosmic-greeter: fundo de reserva do Alpendre e "Senha:"); sem ela a
 # ISO sai com a do Pop (fundo do Pop no primeiro boot, "Password:"), com aviso
 VER_GREETER=$(no_chroot dpkg-query -W --showformat='${Version}' cosmic-greeter 2>/dev/null || true)
 case "$VER_GREETER" in
-  *+doors*) echo "cosmic-greeter do Doors: $VER_GREETER" ;;
+  *+alpendre*) echo "cosmic-greeter do Alpendre: $VER_GREETER" ;;
   "") ;;   # edição sem o COSMIC
-  *) echo "AVISO: o cosmic-greeter ($VER_GREETER) é o do Pop, não o do Doors (publique: Actions > Publicar cosmic-greeter)" >&2 ;;
+  *) echo "AVISO: o cosmic-greeter ($VER_GREETER) é o do Pop, não o do Alpendre (publique: Actions > Publicar cosmic-greeter)" >&2 ;;
 esac
 no_chroot dpkg-query -W --showformat='${Package}\n' | sort > "$W/ao-vivo.lista"
 comm -13 "$W/sistema.lista" "$W/ao-vivo.lista" > "$W/manifest-remove"
 
-etapa "4. Arquivos do Doors (depois dos pacotes, para valerem os nossos)"
+etapa "4. Arquivos do Alpendre (depois dos pacotes, para valerem os nossos)"
 cp -r --preserve=mode,timestamps,links "$R/config/includes/." "$CH/"   # sem copiar o dono: tudo fica do root
 [ -d "$E/includes" ] && cp -r --preserve=mode,timestamps,links "$E/includes/." "$CH/"   # os da edição por cima
 
@@ -213,9 +213,9 @@ for h in "$R"/config/hooks/*.chroot "$E"/hooks/*.chroot; do   # comuns, depois o
 done
 
 etapa "6. Identificação do sistema"
-# Fica no pacote doors-release (etapa 3): ele desvia o os-release e o issue do base-files,
+# Fica no pacote alpendre-release (etapa 3): ele desvia o os-release e o issue do base-files,
 # então as atualizações do Ubuntu não devolvem o nome "Ubuntu". O instalador do Pop (distinst
-# do Doors) reconhece o sistema pelo NAME="Doors OS".
+# do Alpendre) reconhece o sistema pelo NAME="Alpendre OS".
 grep PRETTY_NAME "$CH/usr/lib/os-release"
 
 etapa "7. Limpeza, initramfs e squashfs"
@@ -246,15 +246,15 @@ cp "$shim" "$IMG/EFI/boot/bootx64.efi"
 cp "$EA/usr/lib/shim/mmx64.efi" "$IMG/EFI/boot/mmx64.efi"
 # gcdx64 = GRUB assinado do Ubuntu para CD/pendrive: acha o disco pelo /.disk/info e lê /boot/grub/grub.cfg
 cp "$EA/usr/lib/grub/x86_64-efi-signed/gcdx64.efi.signed" "$IMG/EFI/boot/grubx64.efi"
-echo "$ROTULO \"${DOORS_CODENAME}\" - amd64 ($(date +%Y%m%d))" > "$IMG/.disk/info"
+echo "$ROTULO \"${ALPENDRE_CODENAME}\" - amd64 ($(date +%Y%m%d))" > "$IMG/.disk/info"
 cp "$EA/usr/share/grub/unicode.pf2" "$IMG/boot/grub/"
-# sessão ao vivo pelo dracut, como no Pop 26.04 (o pop-installer-dracut cria o usuário "doorsos", senha "doorsos", nome "Doors OS", com
+# sessão ao vivo pelo dracut, como no Pop 26.04 (o pop-installer-dracut cria o usuário "alpendreos", senha "alpendreos", nome "Alpendre OS", com
 # login automático e abre o instalador)
-AO_VIVO="root=live:CDLABEL=$CDLABEL rd.live.image rd.live.dir=casper rd.live.squashimg=filesystem.squashfs rd.live.overlay username=doorsos"
-# menu do pendrive com o tema do Doors (doors-grub-tema), o mesmo do menu do sistema instalado; o
+AO_VIVO="root=live:CDLABEL=$CDLABEL rd.live.image rd.live.dir=casper rd.live.squashimg=filesystem.squashfs rd.live.overlay username=alpendreos"
+# menu do pendrive com o tema do Alpendre (alpendre-grub-tema), o mesmo do menu do sistema instalado; o
 # GRUB assinado já traz o gfxterm, o gfxmenu e os leitores de PNG e JPEG embutidos
 mkdir -p "$IMG/boot/grub/themes"
-cp -r "$EA/usr/share/grub/themes/doors" "$IMG/boot/grub/themes/"
+cp -r "$EA/usr/share/grub/themes/alpendre" "$IMG/boot/grub/themes/"
 cat > "$IMG/boot/grub/grub.cfg" <<G
 set timeout=5
 set default=0
@@ -262,23 +262,23 @@ set default=0
 loadfont unicode
 set menu_color_normal=white/black
 set menu_color_highlight=black/light-gray
-if [ -e /boot/grub/themes/doors/theme.txt ]; then
+if [ -e /boot/grub/themes/alpendre/theme.txt ]; then
   # com o Secure Boot o GRUB recusa as fontes ("prohibited by secure boot policy") e usa a "unicode"
-  if [ "\$lockdown" != y ]; then for f in /boot/grub/themes/doors/*.pf2; do loadfont \$f; done; fi
+  if [ "\$lockdown" != y ]; then for f in /boot/grub/themes/alpendre/*.pf2; do loadfont \$f; done; fi
   insmod gfxterm
   insmod jpeg
   insmod png
   set gfxmode=1920x1080,auto
   terminal_output gfxterm
-  set theme=/boot/grub/themes/doors/theme.txt
+  set theme=/boot/grub/themes/alpendre/theme.txt
 fi
 
-menuentry "Experimentar ou instalar o $NOME_BONITO" --class doors {
+menuentry "Experimentar ou instalar o $NOME_BONITO" --class alpendre {
   set gfxpayload=keep
   linux  /casper/vmlinuz $AO_VIVO quiet splash ---
   initrd /casper/initrd
 }
-menuentry "Doors OS (modo de segurança gráfico)" --class doors {
+menuentry "Alpendre OS (modo de segurança gráfico)" --class alpendre {
   linux  /casper/vmlinuz $AO_VIVO nomodeset ---
   initrd /casper/initrd
 }
@@ -288,7 +288,7 @@ menuentry "Configurações do firmware (UEFI)" --class efi {
 G
 # imagem FAT da partição EFI do pendrive
 truncate -s 10M "$W/efiboot.img"
-mkfs.vfat -n DOORS_EFI "$W/efiboot.img" >/dev/null
+mkfs.vfat -n ALPENDRE_EFI "$W/efiboot.img" >/dev/null
 mmd -i "$W/efiboot.img" ::/EFI ::/EFI/boot
 mcopy -i "$W/efiboot.img" "$IMG/EFI/boot/bootx64.efi" "$IMG/EFI/boot/mmx64.efi" "$IMG/EFI/boot/grubx64.efi" ::/EFI/boot/
 

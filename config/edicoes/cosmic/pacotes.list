@@ -1,5 +1,5 @@
 # COSMIC, do repositório do Pop!_OS, pacote por pacote: sem o pop-de-cosmic, que traz a marca do
-# Pop, e sem o cosmic-wallpapers (os papéis de parede do Doors no lugar). O tiling, o espaçamento
+# Pop, e sem o cosmic-wallpapers (os papéis de parede do Alpendre no lugar). O tiling, o espaçamento
 # entre as janelas e os cantos arredondados já vêm no COSMIC.
 cosmic-session
 cosmic-greeter
@@ -10,7 +10,7 @@ cosmic-viewer
 cosmic-monitor
 cosmic-initial-setup
 xdg-desktop-portal-cosmic
-# programas Qt (Doors Digitação) com o tema do COSMIC
+# programas Qt (Alpendre Digitação) com o tema do COSMIC
 cutecosmic-qt6
 pop-launcher
 # energia e perfis de desempenho (as Configurações do COSMIC usam o do Pop)
@@ -24,5 +24,5 @@ system-config-printer
 flatpak
 # idiomas chinês, japonês e coreano (sem ela aparecem quadradinhos, até na lista do instalador)
 fonts-noto-cjk
-# QR code do app Hotspot Wi-Fi (/usr/lib/doors/hotspot)
+# QR code do app Hotspot Wi-Fi (/usr/lib/alpendre/hotspot)
 qrencode

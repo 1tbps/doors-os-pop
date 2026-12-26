@@ -1,0 +1,58 @@
+#!/bin/sh
+# Alpendre OS: Hotspot Wi-Fi no COSMIC, que não tem tela nem botão para isso (nem nas Configurações,
+# nem no applet de rede). Liga o hotspot com o nome do computador e uma senha, mostra os dois e
+# oferece desligar; o botão "Mostrar QR code" abre no visualizador de imagens um QR code para o celular
+# conectar sem digitar (a janela do zenity só mostra imagens do tamanho de um ícone).
+# Abrir de novo com ele ligado mostra a mesma janela.
+# A conexão é de cada usuário (connection.permissions): não precisa de senha de administrador, vale
+# para usuários do domínio, e a senha sorteada na primeira vez fica a mesma depois. O nome acompanha o
+# computador se ele for renomeado. Canal 6 (2,4 GHz) e WPA2 com AES desde a criação, como o
+# /etc/NetworkManager/dispatcher.d/50-alpendre-hotspot deixa os hotspots criados por outros programas.
+T="Hotspot Wi-Fi"
+uuid_arq="${XDG_CONFIG_HOME:-$HOME/.config}/alpendre/hotspot-uuid"
+erro() { zenity --error --title="$T" --width=380 --text="$1"; exit 1; }
+
+dev=$(nmcli -t -f DEVICE,TYPE device status 2>/dev/null | awk -F: '$2 == "wifi" { print $1; exit }')
+[ -n "$dev" ] || erro "Este computador não tem placa de Wi-Fi."
+nome=$(hostname)
+uuid=$(cat "$uuid_arq" 2>/dev/null)
+[ -n "$uuid" ] && ! nmcli -t -f UUID connection show 2>/dev/null | grep -qxF "$uuid" && uuid=""
+
+if ! nmcli -t -f UUID connection show --active 2>/dev/null | grep -qxF "${uuid:-nenhum}"; then
+  zenity --question --title="$T" --width=380 --ok-label="Ligar" --cancel-label="Cancelar" \
+    --text="Ligar o hotspot com o nome <b>$nome</b>?\n\nEnquanto ele estiver ligado, este computador sai da rede Wi-Fi em que está: a internet que o hotspot reparte precisa vir pelo cabo." || exit 0
+  if [ -z "$uuid" ]; then
+    senha=$(tr -dc 'abcdefghjkmnpqrstuvwxyz23456789' </dev/urandom | head -c 10)
+    uuid=$(cat /proc/sys/kernel/random/uuid)
+    nmcli connection add type wifi con-name "$T" connection.uuid "$uuid" ifname "$dev" autoconnect no \
+      connection.permissions "user:$(id -un)" ssid "$nome" 802-11-wireless.mode ap \
+      802-11-wireless.band bg 802-11-wireless.channel 6 ipv4.method shared ipv6.method ignore \
+      wifi-sec.key-mgmt wpa-psk wifi-sec.proto rsn wifi-sec.pairwise ccmp wifi-sec.group ccmp \
+      wifi-sec.pmf disable wifi-sec.psk "$senha" >/dev/null 2>&1 || erro "Não foi possível criar o hotspot."
+    mkdir -p "$(dirname "$uuid_arq")" && echo "$uuid" >"$uuid_arq"
+  else
+    nmcli connection modify uuid "$uuid" 802-11-wireless.ssid "$nome" connection.interface-name "$dev" >/dev/null 2>&1
+  fi
+  nmcli radio wifi on 2>/dev/null
+  nmcli connection up uuid "$uuid" >/dev/null 2>&1 ||
+    erro "Não foi possível ligar o hotspot. Algumas placas de Wi-Fi não funcionam como hotspot."
+fi
+
+senha=$(nmcli -s -g 802-11-wireless-security.psk connection show uuid "$uuid" 2>/dev/null)
+rede=$(nmcli -g 802-11-wireless.ssid connection show uuid "$uuid" 2>/dev/null)
+# QR code no formato que a câmera do Android e do iPhone reconhecem (com \ antes de \ ; , : ")
+esc() { printf '%s' "$1" | sed 's/[\\;,:"]/\\&/g'; }
+qr="${XDG_RUNTIME_DIR:-/tmp}/alpendre-hotspot-qr.png"
+qrencode -t PNG -s 12 -m 3 -o "$qr" "WIFI:T:WPA;S:$(esc "$rede");P:$(esc "$senha");;" 2>/dev/null
+while :; do
+  botao=$(zenity --question --title="$T" --width=380 --ok-label="Desligar o hotspot" --cancel-label="Deixar ligado" \
+    --extra-button="Mostrar QR code" \
+    --text="O hotspot está ligado.\n\nRede: <b>$rede</b>\nSenha: <b>$senha</b>\n\nNo celular, aponte a câmera para o QR code para conectar sem digitar a senha.")
+  case $?:$botao in
+    0:*) nmcli connection down uuid "$uuid" >/dev/null 2>&1; break ;;
+    # o visualizador do COSMIC direto: o xdg-open abre PNG no navegador
+    *:"Mostrar QR code") [ -s "$qr" ] && setsid cosmic-viewer "$qr" >/dev/null 2>&1 & ;;
+    *) break ;;
+  esac
+done
+exit 0

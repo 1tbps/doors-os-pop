@@ -54,11 +54,11 @@ sane-airscan
 # impressoras e scanners USB sem driver (IPP pelo USB) e configurar impressora sem senha de root
 ipp-usb
 cups-pk-helper
-# Doors Digitação (pacote doors-digitacao, do doors-componentes): dependências já no sistema
+# Alpendre Digitação (pacote alpendre-digitacao, do alpendre-componentes): dependências já no sistema
 python3-pyqt6
 python3-pyqt6.qtmultimedia
 fonts-noto-mono
-# Informações do sistema no terminal, com o logo do Doors (/etc/xdg/fastfetch)
+# Informações do sistema no terminal, com o logo do Alpendre (/etc/xdg/fastfetch)
 fastfetch
-# o fastfetch usa o ImageMagick para mostrar a porta do Doors em imagem no terminal
+# o fastfetch usa o ImageMagick para mostrar a porta do Alpendre em imagem no terminal
 libmagickcore-7.q16-10

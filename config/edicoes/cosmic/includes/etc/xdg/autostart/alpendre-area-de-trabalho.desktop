@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Alpendre OS: ícones da área de trabalho
+Comment=Pasta pessoal, Chrome e Firefox na área de trabalho no primeiro login
+Exec=/usr/lib/alpendre/area-de-trabalho-inicial
+OnlyShowIn=COSMIC;
+NoDisplay=true
+X-GNOME-Autostart-Phase=Initialization
