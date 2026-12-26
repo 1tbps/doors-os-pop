@@ -67,6 +67,24 @@
     color: #ffffff;
 }
 
+/* faixa no alto das listas de país e de tipo de teclado ("Idiomas", "Idioma de Entrada") */
+.os-installer grid.view {
+    background-color: @alpendre_barra;
+    color: @alpendre_texto;
+}
+
+/* registro da instalação (botão do terminal) */
+.os-installer textview,
+.os-installer textview text {
+    background-color: @alpendre_barra;
+    color: @alpendre_texto;
+}
+
+.os-installer textview text selection {
+    background-color: @alpendre_azul;
+    color: #ffffff;
+}
+
 /* botões */
 .os-installer button {
     background-color: @alpendre_linha;
