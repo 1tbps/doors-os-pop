@@ -19,7 +19,7 @@ As decisões completas estão em [`docs/decisoes.md`](docs/decisoes.md).
 
 ## Telas
 
-Alpendre OS 26.04 Arco dev 2, a primeira ISO, na sessão ao vivo do pendrive (máquina virtual, 1920×1080).
+Alpendre OS 26.04 Arco, na sessão ao vivo do pendrive (máquina virtual, 1920×1080).
 
 | | |
 |---|---|
