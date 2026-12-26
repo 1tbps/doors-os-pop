@@ -255,6 +255,9 @@ AO_VIVO="root=live:CDLABEL=$CDLABEL rd.live.image rd.live.dir=casper rd.live.squ
 # GRUB assinado já traz o gfxterm, o gfxmenu e os leitores de PNG e JPEG embutidos
 mkdir -p "$IMG/boot/grub/themes"
 cp -r "$EA/usr/share/grub/themes/alpendre" "$IMG/boot/grub/themes/"
+# fundo próprio da edição, se houver, no lugar do Túnel do tema (cosmic: a ilha no espaço, o papel de parede padrão;
+# feito como em arte/gerar-grub.py do alpendre-componentes, com o AlpendreIlhaflutuante no FUNDO)
+if [ -f "$E/grub-fundo.jpg" ]; then cp "$E/grub-fundo.jpg" "$IMG/boot/grub/themes/alpendre/background.jpg"; fi
 cat > "$IMG/boot/grub/grub.cfg" <<G
 set timeout=5
 set default=0
