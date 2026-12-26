@@ -5,7 +5,7 @@ nome, os papéis de parede e os componentes do Alpendre. Ao lado do Alpendre bas
 Debian, que são KDE.
 
 - Base: Ubuntu 26.04 LTS "resolute" + repositório do Pop!_OS, só amd64, kernel do Ubuntu. Boot do sistema instalado pelo systemd-boot, como no Pop: precisa do Secure Boot desligado.
-- Versão: número do Ubuntu + codinome de tipo de porta (26.04 **Arco**). Em desenvolvimento: `26.04~devN`.
+- Versão: número do Ubuntu + codinome de portal famoso (26.04 **Arco**). Em desenvolvimento: `26.04~devN`.
 - COSMIC do Pop (tiling, espaçamento e cantos arredondados de fábrica), com o visual do Pop.
   Papel de parede padrão: a ilha flutuante no espaço, do Alpendre.
 - Instalador do Pop, com o motor (`distinst`) do Alpendre, que instala o systemd-boot como no Pop (`packages/distinst`).
